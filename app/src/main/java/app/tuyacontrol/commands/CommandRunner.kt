@@ -108,6 +108,9 @@ class CommandRunner(context: Context) {
     private suspend fun perform(a: Action, d: DeviceUi): String? { return when (a.kind) {
         ActionKind.RUBETEK_ON, ActionKind.RUBETEK_OFF -> rubetekSet(d, "switch", a.kind == ActionKind.RUBETEK_ON)
         ActionKind.RUBETEK_SET_TEMP -> rubetekSet(d, "temp_set", (a.temp ?: return "не задана температура").roundToLong())
+        ActionKind.HEATING_MODE_ON -> tuyaHeatingMode(d, true, null)
+        ActionKind.HEATING_MODE_OFF -> tuyaHeatingMode(d, false, null)
+        ActionKind.HEATING_MODE_SET_TEMP -> tuyaHeatingMode(d, true, a.temp ?: return "не задана температура")
         ActionKind.XIAOMI_ON, ActionKind.XIAOMI_OFF -> xiaomiSet(d, "switch", a.kind == ActionKind.XIAOMI_ON)
         ActionKind.XIAOMI_SET_TEMP -> {
             val code = d.setpointCode ?: return "у устройства нет уставки"
@@ -119,17 +122,29 @@ class CommandRunner(context: Context) {
             null
         }
 
-        ActionKind.HEATING_ON, ActionKind.HEATING_OFF, ActionKind.WATER_ON, ActionKind.WATER_OFF -> {
+        ActionKind.HEATING_ON, ActionKind.HEATING_OFF -> {
+            if (d.heatingModeOn != null) {
+                return tuyaHeatingMode(d, a.kind == ActionKind.HEATING_ON, null)
+            }
             val code = DeviceUi.MAIN_SWITCHES.firstOrNull { it in d.status } ?: return "у устройства нет выключателя"
-            tuyaSet(d, listOf(code to (a.kind == ActionKind.HEATING_ON || a.kind == ActionKind.WATER_ON)))
+            tuyaSet(d, listOf(code to (a.kind == ActionKind.HEATING_ON)))
+        }
+
+        ActionKind.WATER_ON, ActionKind.WATER_OFF -> {
+            val code = DeviceUi.MAIN_SWITCHES.firstOrNull { it in d.status } ?: return "у устройства нет выключателя"
+            tuyaSet(d, listOf(code to (a.kind == ActionKind.WATER_ON)))
         }
 
         ActionKind.HEATING_MANUAL, ActionKind.HEATING_AUTO -> {
+            if (d.heatingModeOn != null) return "у этого термостата нет режима ручной/программа — только heating/keep off"
             val (manual, auto) = modes(d) ?: return "у термостата нет режима"
             tuyaSet(d, listOf("mode" to if (a.kind == ActionKind.HEATING_MANUAL) manual else auto))
         }
 
         ActionKind.HEATING_SET_TEMP -> {
+            if (d.heatingModeOn != null) {
+                return tuyaHeatingMode(d, true, a.temp ?: return "не задана температура")
+            }
             val (manual, _) = modes(d) ?: return "у термостата нет режима"
             val code = d.setpointCode ?: return "у термостата нет уставки"
             val raw = encodeTemp(d, code, a.temp ?: return "не задана температура")
@@ -165,6 +180,29 @@ class CommandRunner(context: Context) {
     }
 
     private fun fmt(t: Double) = if (t % 1.0 == 0.0) t.toInt().toString() else t.toString().replace('.', ',')
+
+    /**
+     * TC02W: heating/keep off — режимные DP, а не реле switch_1. Если задана температура,
+     * добавляем уставку set_temp в том же пакете.
+     */
+    private suspend fun tuyaHeatingMode(d: DeviceUi, on: Boolean, temp: Double?): String? {
+        val wanted = mutableListOf<Pair<String, Any>>()
+        if (on) {
+            wanted += "heating" to true
+            wanted += "manual_off" to false
+        } else {
+            wanted += "manual_off" to true
+            wanted += "heating" to false
+        }
+        wanted += "cooling" to false
+        wanted += "timer" to false
+        val cmds = wanted.filter { (code, _) -> d.spec[code]?.writable != false }.ifEmpty { wanted }.toMutableList()
+        if (temp != null) {
+            val code = d.setpointCode ?: return "у устройства нет уставки"
+            cmds += code to encodeTemp(d, code, temp)
+        }
+        return tuyaSet(d, cmds)
+    }
 
     /** Отправить DP по одному (порядок важен) и дождаться, что устройство сообщит именно эти значения. */
     private suspend fun tuyaSet(d: DeviceUi, cmds: List<Pair<String, Any>>): String? {
