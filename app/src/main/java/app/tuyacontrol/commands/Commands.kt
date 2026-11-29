@@ -45,13 +45,23 @@ enum class ActionKind(val target: Target, val title: String, val needsTemp: Bool
     HEATING_AUTO(Target.HEATING, "Режим авто (по программе)"),
     HEATING_SET_TEMP(Target.HEATING, "Ручной режим и температура", needsTemp = true),
 
+    /** TC02W: heating/keep off — это режимные DP, а не реле switch_1. */
+    HEATING_MODE_ON(Target.HEATING, "Включить (heating)"),
+    HEATING_MODE_OFF(Target.HEATING, "Выключить (keep off)"),
+    HEATING_MODE_SET_TEMP(Target.HEATING, "Включить и задать температуру", needsTemp = true),
+
     BATH_ON(Target.BATH, "Включить (пороги 19° / 20°)"),
     BATH_OFF(Target.BATH, "Выключить (пороги 9° / 10°)"),
 
     WATER_ON(Target.WATER, "Включить"),
     WATER_OFF(Target.WATER, "Выключить"),
     WATER_TIMERS_ON(Target.WATER, "Включить все события расписания"),
-    WATER_TIMERS_OFF(Target.WATER, "Выключить все события расписания"),
+    WATER_TIMERS_OFF(Target.WATER, "Выключить все события расписания");
+
+    companion object {
+        /** Действия, которые показываем только для TC02W-подобных термостатов. */
+        val TC02W_KINDS = setOf(HEATING_MODE_ON, HEATING_MODE_OFF, HEATING_MODE_SET_TEMP)
+    }
 }
 
 /**

@@ -384,8 +384,12 @@ private fun ActionPicker(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )
                     }
-                    dev != null -> ActionKind.entries.filter { it.target == dev.first }.forEach { a ->
-                        PickRow(a.title) { pick(a) }
+                    dev != null -> {
+                        val modeThermostat = dev.second.heatingModeOn != null
+                        ActionKind.entries.filter {
+                            it.target == dev.first &&
+                                if (modeThermostat) it in ActionKind.TC02W_KINDS else it !in ActionKind.TC02W_KINDS
+                        }.forEach { a -> PickRow(a.title) { pick(a) } }
                     }
                     else -> {
                         Text(Target.ZONES.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
