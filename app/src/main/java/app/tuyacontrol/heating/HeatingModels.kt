@@ -88,6 +88,15 @@ data class HeatZone(
     }
 }
 
+/**
+ * Настройки зоны для «Дежурства»: не копить тепло и не греть выше дежурной +1°.
+ * Иначе оптимизатор греет пол до 25° в пустом доме, и план выходит дороже простого дежурства.
+ */
+fun HeatZone.dutyPlanZone(): HeatZone = copy(
+    storeHeat = false,
+    maxTemp = minOf(maxTemp, baseTemp + 1.0),
+)
+
 data class HeatingSettings(
     val zones: List<HeatZone>,
     /** Координаты дома для прогноза погоды. */

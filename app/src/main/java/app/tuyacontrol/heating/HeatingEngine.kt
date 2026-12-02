@@ -32,6 +32,9 @@ class HeatingEngine(context: Context, private val duty: Boolean = false) {
     private val app = context.applicationContext
     /** Настройки профиля: «Отопление» или «Дежурство» (duty). */
     val store = HeatingStore(app, duty)
+
+    /** Зона для расчёта: в «Дежурстве» не копим тепло и не греем выше дежурной +1°. */
+    private fun planZone(zone: HeatZone): HeatZone = if (duty) zone.dutyPlanZone() else zone
     private val weather = Weather(app)
 
     /** Цены по часам на сегодня из тарифов, введённых в приложении. */
@@ -133,7 +136,7 @@ class HeatingEngine(context: Context, private val duty: Boolean = false) {
                     val own = (d.status["temp_set"] as? Number)?.toDouble()?.let { it / 10.0.pow(d.spec["temp_set"]?.scale ?: 0) }
                         ?: throw IllegalStateException("неизвестна уставка обогревателя")
                     val planned = HeatingPlanner.plan(
-                        rubetekZone(zone, own), prices, forecast.temps, 1.0,
+                        rubetekZone(planZone(zone), own), prices, forecast.temps, 1.0,
                         peakBan = !zone.peakHeat, onOff = true,
                         startTemp = currentTemp(zone), startHour = LocalTime.now().hour,
                     )
@@ -170,7 +173,7 @@ class HeatingEngine(context: Context, private val duty: Boolean = false) {
                     val own = zone.assumedSetpoint ?: real
                         ?: throw IllegalStateException("неизвестна уставка конвектора")
                     val planned = HeatingPlanner.plan(
-                        rubetekZone(zone, own), prices, forecast.temps, 1.0,
+                        rubetekZone(planZone(zone), own), prices, forecast.temps, 1.0,
                         peakBan = !zone.peakHeat, onOff = true,
                         startTemp = currentTemp(zone), startHour = LocalTime.now().hour,
                     )
@@ -200,7 +203,7 @@ class HeatingEngine(context: Context, private val duty: Boolean = false) {
                 val stepSpec = spec[setpointCode(spec) ?: "heating_temp_stop"]
                 setpointCommands(spec, 20.0) ?: throw IllegalStateException("нет уставки температуры")
                 val planned = HeatingPlanner.plan(
-                    zone, prices, forecast.temps, stepOf(stepSpec),
+                    planZone(zone), prices, forecast.temps, stepOf(stepSpec),
                     startTemp = currentTemp(zone), startHour = LocalTime.now().hour,
                 )
                 val plan = HeatingPlanner.deployPlan(planned)

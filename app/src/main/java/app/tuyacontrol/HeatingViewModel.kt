@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.tuyacontrol.cloud.TuyaCloudClient
 import app.tuyacontrol.data.CredentialsStore
 import app.tuyacontrol.heating.HeatZone
+import app.tuyacontrol.heating.dutyPlanZone
 import app.tuyacontrol.heating.HeatingEngine
 import app.tuyacontrol.heating.HeatingPlanner
 import app.tuyacontrol.heating.HeatingSettings
@@ -412,8 +413,10 @@ open class HeatingViewModel(application: Application, val duty: Boolean) : Andro
                     val own = z.assumedSetpoint ?: _state.value.thermostats.firstOrNull { it.id == z.deviceId }?.setpoint
                     val onOff = z.deviceId != null && HeatingEngine.isOnOff(z.deviceId)
                     val planZone = if (own != null && onOff) {
-                        HeatingEngine.rubetekZone(z, own)
-                    } else z
+                        HeatingEngine.rubetekZone(if (duty) z.dutyPlanZone() else z, own)
+                    } else {
+                        if (duty) z.dutyPlanZone() else z
+                    }
                     HeatingPlanner.plan(
                         planZone, prices, forecast.temps, steps[z.deviceId] ?: 0.5,
                         peakBan = onOff && !z.peakHeat, onOff = onOff,
