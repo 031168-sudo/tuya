@@ -311,6 +311,13 @@ private fun SummaryCard(state: HeatingUiState, onDeploy: () -> Unit) {
                         ". Каждую ночь план пересчитывается по погоде.",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                Button(
+                    onClick = onDeploy,
+                    enabled = !state.deploying,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (state.deploying) "Записываю…" else "Записать план в приборы")
+                }
             }
         }
     }
