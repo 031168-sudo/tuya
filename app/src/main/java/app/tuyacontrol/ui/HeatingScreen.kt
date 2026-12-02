@@ -282,9 +282,14 @@ private fun SummaryCard(state: HeatingUiState, onDeploy: () -> Unit) {
                 Text("${num(kwh)} кВт·ч", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp))
             }
             if (base > 0) {
-                val pct = if (base > 0) (saving / base * 100).toInt() else 0
+                val pct = Math.abs((saving / base * 100).toInt())
                 Text(
-                    "Без оптимизации ≈ ${rub(base)} · экономия ${rub(saving)} ($pct%), за месяц ≈ ${rub(saving * 30)}",
+                    if (saving >= 0) {
+                        "Без оптимизации ≈ ${rub(base)} · экономия ${rub(saving)} ($pct%), за месяц ≈ ${rub(saving * 30)}"
+                    } else {
+                        "Без оптимизации ≈ ${rub(base)} · дороже на ${rub(-saving)} ($pct%), " +
+                            "за месяц ≈ ${rub(-saving * 30)} переплаты"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

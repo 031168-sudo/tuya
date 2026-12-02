@@ -1,6 +1,7 @@
 package app.tuyacontrol.heating
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -143,5 +144,13 @@ class HeatingPlannerTest {
         assertTrue(w.covers(23) && w.covers(0) && w.covers(10))
         assertTrue(!w.covers(11) && !w.covers(22))
         assertTrue(ComfortWindow(0, 0, 22.0).covers(15))
+    }
+
+    @Test
+    fun dutyZoneDoesNotStoreHeat() {
+        val z = HeatZone("hall", "Коридор", baseTemp = 10.0, maxTemp = 25.0, storeHeat = null)
+        val d = z.dutyPlanZone()
+        assertFalse(d.storeHeat ?: true)
+        assertEquals(11.0, d.maxTemp, 0.001)
     }
 }
