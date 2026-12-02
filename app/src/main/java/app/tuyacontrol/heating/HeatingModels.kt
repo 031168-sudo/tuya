@@ -95,6 +95,8 @@ data class HeatZone(
 fun HeatZone.dutyPlanZone(): HeatZone = copy(
     storeHeat = false,
     maxTemp = minOf(maxTemp, baseTemp + 1.0),
+    // Дежурство — защита от замерзания; запрет нагрева в пик только удорожает план
+    peakHeat = true,
 )
 
 data class HeatingSettings(
