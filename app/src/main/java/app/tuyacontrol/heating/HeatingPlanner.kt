@@ -155,8 +155,12 @@ object HeatingPlanner {
         // Для сравнения: тот же комфорт без просадки в пик и без оглядки на тарифы —
         // минимум киловатт-часов (цена везде одинаковая), а платим по реальным тарифам
         val flat = DoubleArray(N) { 1.0 }
-        val plainMin = DoubleArray(N + 1) { k -> zone.targetAt((k / STEPS_PER_HOUR) % 24) }
-        val (_, bHeat) = if (onOff) solveOnOff(zone, flat, tout, plainMin, null) else solve(zone, flat, tout, plainMin)
+        val plainMin = DoubleArray(N + 1) { k -> zone.targetAt(clock(k)) }
+        val (_, bHeat) = if (onOff) {
+            solveOnOff(zone, flat, tout, plainMin, null, startTemp = startTemp)
+        } else {
+            solve(zone, flat, tout, plainMin, startTemp = startTemp)
+        }
         var bKwh = 0.0
         var bCost = 0.0
         for (k in 0 until steps) {

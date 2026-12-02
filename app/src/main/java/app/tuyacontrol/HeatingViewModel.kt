@@ -419,7 +419,7 @@ open class HeatingViewModel(application: Application, val duty: Boolean) : Andro
                     }
                     HeatingPlanner.plan(
                         planZone, prices, forecast.temps, steps[z.deviceId] ?: 0.5,
-                        peakBan = onOff && !z.peakHeat, onOff = onOff,
+                        peakBan = onOff && !planZone.peakHeat, onOff = onOff,
                         startTemp = actualTemp(z), startHour = nowHour,
                     ).withZone(z)
                 }

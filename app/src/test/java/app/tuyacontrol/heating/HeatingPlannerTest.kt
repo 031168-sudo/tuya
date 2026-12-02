@@ -152,5 +152,18 @@ class HeatingPlannerTest {
         val d = z.dutyPlanZone()
         assertFalse(d.storeHeat ?: true)
         assertEquals(11.0, d.maxTemp, 0.001)
+        assertTrue("в дежурстве греем и в пик", d.peakHeat)
+    }
+
+    @Test
+    fun baselineStartsFromActualTemperatureAndHour() {
+        val z = HeatZone(
+            "duty", "Дежурство", baseTemp = 10.0, maxTemp = 11.0,
+            powerKw = 1.5, heatRate = 2.0, lossRate = 0.04, storeHeat = false,
+        )
+        val cold = HeatingPlanner.plan(z, prices, DoubleArray(48) { -5.0 }, startTemp = 5.0, startHour = 17)
+        val warm = HeatingPlanner.plan(z, prices, DoubleArray(48) { -5.0 }, startTemp = 11.0, startHour = 17)
+        // Холодная зона требует больше энергии и в базовом расчёте, а не только в оптимизированном
+        assertTrue(cold.baselineKwh > warm.baselineKwh + 0.1)
     }
 }

@@ -137,7 +137,7 @@ class HeatingEngine(context: Context, private val duty: Boolean = false) {
                         ?: throw IllegalStateException("неизвестна уставка обогревателя")
                     val planned = HeatingPlanner.plan(
                         rubetekZone(planZone(zone), own), prices, forecast.temps, 1.0,
-                        peakBan = !zone.peakHeat, onOff = true,
+                        peakBan = !planZone(zone).peakHeat, onOff = true,
                         startTemp = currentTemp(zone), startHour = LocalTime.now().hour,
                     )
                     val plan = HeatingPlanner.deployPlan(planned)
@@ -174,7 +174,7 @@ class HeatingEngine(context: Context, private val duty: Boolean = false) {
                         ?: throw IllegalStateException("неизвестна уставка конвектора")
                     val planned = HeatingPlanner.plan(
                         rubetekZone(planZone(zone), own), prices, forecast.temps, 1.0,
-                        peakBan = !zone.peakHeat, onOff = true,
+                        peakBan = !planZone(zone).peakHeat, onOff = true,
                         startTemp = currentTemp(zone), startHour = LocalTime.now().hour,
                     )
                     val plan = HeatingPlanner.deployPlan(planned)
