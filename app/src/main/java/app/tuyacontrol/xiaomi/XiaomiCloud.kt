@@ -581,14 +581,20 @@ class XiaomiCloud(private val store: XiaomiStore) {
         // Свой клиент без хранилища cookie: здесь они задаются заголовком
         plain.newCall(req).execute().use { r ->
             val text = r.body?.string().orEmpty()
-            if (r.code == 401 || r.code == 403) throw XiaomiException("сессия Xiaomi устарела (${r.code})", authExpired = true)
+            // 426 от Xiaomi — это просроченный serviceToken, а не требование сменить протокол
+            if (r.code == 401 || r.code == 403 || r.code == 426) {
+                throw XiaomiException("сессия Xiaomi устарела (${r.code})", authExpired = true)
+            }
             if (r.code !in 200..299) throw XiaomiException("облако Xiaomi: HTTP ${r.code}")
             val plainText = runCatching { MiCrypto.rc4Decrypt(MiCrypto.signedNonce(ssecurity, nonce), text) }.getOrNull()
                 ?.takeIf { it.trimStart().startsWith("{") } ?: text
             AppLog.i("Xiaomi ← ${AppLog.mask(plainText).take(400)}")
             val o = runCatching { JSONObject(plainText) }.getOrElse { throw XiaomiException("облако Xiaomi: непонятный ответ") }
             val code = o.optInt("code", 0)
-            if (code == 3 || code == -8 || o.optString("message").contains("auth", true) && code != 0) {
+            val msg = o.optString("message")
+            if (code == 3 || code == -8 || code != 0 &&
+                (msg.contains("auth", true) || msg.contains("token", true) || msg.contains("expired", true))
+            ) {
                 throw XiaomiException("сессия Xiaomi устарела (код $code)", authExpired = true)
             }
             if (code != 0) throw XiaomiException("облако Xiaomi: ${o.optString("message").ifEmpty { "код $code" }}")
