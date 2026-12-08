@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Счётчик НАРТИС"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Читает счётчик по Bluetooth и отправляет показания в ntfy"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/statusView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#EEF3F8"
+            android:padding="12dp"
+            android:text="Служба выключена"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/serviceButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Запустить службу" />
+
+        <Button
+            android:id="@+id/readNowButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Прочитать сейчас" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Настройки счётчика"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/serialInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Серийный номер (можно выбрать поиском)"
+            android:inputType="number"
+            android:maxLength="12" />
+
+        <EditText
+            android:id="@+id/pinInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="PIN сопряжения (обычно 123456)"
+            android:inputType="number"
+            android:maxLength="6" />
+
+        <EditText
+            android:id="@+id/passwordInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Пароль чтения (обычно 00000001)"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/intervalInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Интервал, минут (30)"
+            android:inputType="number"
+            android:maxLength="3" />
+
+        <TextView
+            android:id="@+id/deviceView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Счётчик не выбран"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/scanButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Найти счётчик по Bluetooth" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Передача в ntfy"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/baseUrlInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Сервер ntfy"
+            android:inputType="textUri" />
+
+        <EditText
+            android:id="@+id/dataTopicInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Тема для показаний"
+            android:inputType="textNoSuggestions" />
+
+        <EditText
+            android:id="@+id/cmdTopicInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Тема для команд"
+            android:inputType="textNoSuggestions" />
+
+        <Button
+            android:id="@+id/generateTopicsButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Сгенерировать новые темы" />
+
+        <Button
+            android:id="@+id/copyDataTopicButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Скопировать тему показаний" />
+
+        <Button
+            android:id="@+id/copyDataLinkButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Скопировать ссылку для браузера" />
+
+        <Button
+            android:id="@+id/copyCmdTopicButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Скопировать тему команд" />
+
+        <Button
+            android:id="@+id/testSendButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Отправить тестовое сообщение" />
+
+        <CheckBox
+            android:id="@+id/sendEveryCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Отправлять каждые N минут" />
+
+        <CheckBox
+            android:id="@+id/dailySummaryCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ежедневная сводка расхода" />
+
+        <CheckBox
+            android:id="@+id/alertsCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Сообщать, если счётчик не отвечает" />
+
+        <Button
+            android:id="@+id/saveButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Сохранить настройки" />
+
+        <Button
+            android:id="@+id/batteryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Разрешить работу в фоне" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Журнал"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/copyLogButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Скопировать журнал" />
+
+        <Button
+            android:id="@+id/clearLogButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Очистить журнал" />
+
+        <TextView
+            android:id="@+id/logView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="#F4F4F4"
+            android:padding="8dp"
+            android:textIsSelectable="true"
+            android:textSize="10sp"
+            android:typeface="monospace" />
+
+        <TextView
+            android:id="@+id/instructionsView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Как включить:\n1. На телефоне в Москве поставьте ntfy и подпишитесь на тему показаний (кнопка «Скопировать тему»).\n2. Перед поиском закройте «Нартис Пульт» и отключите счётчик от других телефонов: он пускает одно подключение.\n3. На этом телефоне выберите счётчик, сохраните настройки и нажмите «Запустить службу».\n4. Samsung: Диспетчер приложений → Батарея → Экономия заряда → «Счётчик НАРТИС» → не экономить; там же разрешите автозапуск.\n5. Держите телефон на зарядке, Wi-Fi и Bluetooth включёнными.\n6. Команда «сейчас» в теме команд — внеочередное чтение; «статус» — состояние телефона и счётчика."
+            android:textSize="12sp" />
+
+    </LinearLayout>
+</ScrollView>

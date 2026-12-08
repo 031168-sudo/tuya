@@ -41,12 +41,14 @@ jobs:
           grep -E "^e: |FAILED|AssertionError|Exception:" build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk MoyDom-${{ github.run_number }}.apk
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk MoyDom-${{ github.run_number }}.apk
+          cp reader/build/outputs/apk/debug/reader-debug.apk NartisReader-${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MoyDom-${{ github.run_number }}
-          path: MoyDom-*.apk
+          name: build-${{ github.run_number }}
+          path: "*.apk"
 
       - name: Publish release
         if: github.event_name != 'pull_request'
@@ -54,6 +56,11 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Сборка ${{ github.run_number }}
-          body: ${{ github.event.head_commit.message }}
-          files: MoyDom-*.apk
+          body: |
+            ${{ github.event.head_commit.message }}
+
+            Файлы:
+            - `MoyDom-${{ github.run_number }}.apk` — основное приложение «Мой дом».
+            - `NartisReader-${{ github.run_number }}.apk` — читалка счётчика НАРТИС для старого телефона.
+          files: "*.apk"
           make_latest: true

@@ -2,8 +2,10 @@
 
 ## dlms-cosem
 
-Каталог `app/src/main/java/com/pivotaccess/dlmscosem` — библиотека DLMS/COSEM
-для чтения счётчиков (HDLC, GET, LLS-аутентификация).
+Каталоги `app/src/main/java/com/pivotaccess/dlmscosem` и
+`reader/src/main/java/com/pivotaccess/dlmscosem` — библиотека DLMS/COSEM
+для чтения счётчиков (HDLC, GET, LLS-аутентификация). В читалке лежит
+такая же копия, чтобы отдельное приложение собиралось без основного.
 
 - Источник: https://github.com/Egide-softwares/dlms-cosem
 - Версия: коммит `f455c887189f579d095bcc87edfd9192bd6e08df`
