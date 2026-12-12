@@ -41,10 +41,12 @@ Android-приложение (Kotlin + Jetpack Compose) для управлен�
   `HeatingStore`, `ThermalFit`, `ZoneLearner` (подбор нагрева/остывания зон),
   `Weather`, `WeekProgram`, `HeatingAlarm`.
 - `nartis/` — `NartisBle` (BLE + Nordic UART), `NartisMeter` (DLMS/СПОДЭС),
-  `NusBridge` (TCP-мост), `NartisStore`, `NartisDeviceUi`.
+  `NusBridge` (TCP-мост), `NartisStore`, `NartisDeviceUi`, `NtfyNartis`
+  (показания с дачи из ntfy).
 - `rubetek/`, `xiaomi/` (miIO по UDP 54321, облако Mi Home как запасной путь),
   `sensor/` (история датчиков), `background/` (WorkManager: `HistorySyncWorker`,
-  `NartisReadWorker`, `SyncLock`, `SyncTargets`), `backup/BackupManager.kt`.
+  `NartisReadWorker`, `NtfyNartisWorker`, `SyncLock`, `SyncTargets`),
+  `backup/BackupManager.kt`.
 - `ui/` — экраны: `DevicesScreen`, `HeatingScreen` (вкладки «Отопление»/
   «Дежурство»), `HeatScreen` («Тепло»), `MapScreen` (+`MapWeather`),
   `EnergyScreen`, `TariffsScreen`, `NartisScreen`, `SensorScreen`,
@@ -97,11 +99,18 @@ Android-приложение (Kotlin + Jetpack Compose) для управлен�
 Рабочие параметры — выстраданы, не менять наугад:
 
 - Короткий адрес счётчика **1**, клиент **32**, пароль чтения **00000001**.
-  Пароль `00002080` счётчик отвергает (`AARE rejected`). PIN сопряжения
-  обычно `123456`.
+  Пароль `00002080` счётчик отвергает (`AARE rejected`). PIN сопряжения —
+  **последние 6 цифр серийного номера**: для `023260164390` это `164390`,
+  а не `123456`.
 - Обмен: BLE через Nordic UART (NUS) + локальный TCP-мост (`NusBridge`).
   Кадр уходит одним пакетом (MTU 247, согласование MTU перед обменом);
   дробление по 20 Б ломало HDLC.
+- Показания с дачи читалка `031168-sudo/Nartis` на отдельном телефоне (J1)
+  публикует в ntfy. На экране «Счётчик НАРТИС» вводится тема показаний
+  (не тема команд), хранится в `data/NtfyStore` (EncryptedSharedPreferences).
+  `NtfyNartis` забирает `https://ntfy.sh/<тема>/json?poll=1&since=12h` при
+  открытии экрана и `NtfyNartisWorker` раз в 6 часов; повторы по времени
+  заменяются, в историю идут общий расход и Т1–Т3.
 - Перед чтением закрыть «Нартис Пульт»: счётчик пускает одно подключение.
 - Серийный номер вводится в настройках (например `023260164390`), поиск
   идёт только по нему. Счётчик виден в общем списке как «Счётчик НАРТИС»,

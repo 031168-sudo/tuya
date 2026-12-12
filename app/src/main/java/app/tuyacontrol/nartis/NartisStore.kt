@@ -67,10 +67,25 @@ class NartisStore(context: Context) {
         if (!changed && snapshot.time - last!!.time < 10 * 60_000L) return list
         list += snapshot
         val trimmed = list.takeLast(5000)
-        val arr = JSONArray()
-        trimmed.forEach { arr.put(it.toJson()) }
-        prefs.edit().putString(KEY_HISTORY, arr.toString()).apply()
+        save(trimmed)
         return trimmed
+    }
+
+    /** Добавляет показания из ntfy: сортирует по времени, повторы по времени заменяет. */
+    fun merge(snapshots: Collection<NartisSnapshot>): List<NartisSnapshot> {
+        if (snapshots.isEmpty()) return snapshots()
+        val byTime = java.util.TreeMap<Long, NartisSnapshot>()
+        snapshots().forEach { byTime[it.time] = it }
+        snapshots.forEach { byTime[it.time] = it }
+        val merged = byTime.values.toList().takeLast(5000)
+        save(merged)
+        return merged
+    }
+
+    private fun save(list: List<NartisSnapshot>) {
+        val arr = JSONArray()
+        list.forEach { arr.put(it.toJson()) }
+        prefs.edit().putString(KEY_HISTORY, arr.toString()).apply()
     }
 
     fun clearHistory() {

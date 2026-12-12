@@ -71,6 +71,8 @@ fun NartisScreen(
     onStopScan: () -> Unit,
     onPin: (String) -> Unit,
     onPassword: (String) -> Unit,
+    onNtfyTopic: (String) -> Unit,
+    onSyncNtfy: () -> Unit,
     onClearLog: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -93,7 +95,11 @@ fun NartisScreen(
         if (ok) onRead() else launcher.launch(permissions)
     }
 
-    LaunchedEffect(Unit) { onAutoRead() }
+    LaunchedEffect(Unit) {
+        onAutoRead()
+        // Если тема ntfy уже сохранена, сразу подтягиваем показания с дачи
+        if (state.ntfyTopic.isNotBlank()) onSyncNtfy()
+    }
 
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { onStopScan() }
@@ -200,6 +206,47 @@ fun NartisScreen(
             if (state.status.isNotBlank()) {
                 item {
                     Text(state.status, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            item { SectionTitle("Показания с дачи (ntfy)") }
+            item {
+                OutlinedTextField(
+                    value = state.ntfyTopic,
+                    onValueChange = onNtfyTopic,
+                    label = { Text("Тема ntfy (показания)") },
+                    placeholder = { Text("nartis-…") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item {
+                Text(
+                    "Читалка на даче отправляет показания в эту тему. Введите её один раз: " +
+                        "при открытии экрана и каждые 6 часов «Мой дом» будет забирать свежие " +
+                        "показания. Тема команд для этого не подходит.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Button(onClick = onSyncNtfy, enabled = !state.ntfyBusy) {
+                        Text(if (state.ntfyBusy) "Запрашиваю…" else "Забрать из ntfy")
+                    }
+                    if (state.ntfyBusy) LinearProgressIndicator(Modifier.weight(1f))
+                }
+            }
+            if (state.ntfyStatus.isNotBlank()) {
+                item {
+                    Text(
+                        state.ntfyStatus,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
