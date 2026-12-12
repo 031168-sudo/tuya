@@ -22,7 +22,8 @@ object NtfyNartis {
 
     /** Забирает сообщения темы за последние [sinceHours] часов. */
     fun fetch(topic: String, sinceHours: Int = 12): List<NartisSnapshot> {
-        val clean = topic.trim().trim('/')
+        // Принимаем и голое имя темы, и адрес вида https://ntfy.sh/<тема>
+        val clean = topic.trim().trim('/').substringAfterLast('/')
         if (clean.isBlank()) throw IOException("не указана тема ntfy")
         val url = "$HOST/$clean/json?poll=1&since=${sinceHours}h"
         val request = Request.Builder().url(url).get().build()

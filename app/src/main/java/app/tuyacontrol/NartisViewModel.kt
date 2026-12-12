@@ -92,7 +92,8 @@ class NartisViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setNtfyTopic(value: String) {
-        val topic = value.trim().trim('/')
+        // Принимаем и голое имя темы, и адрес вида https://ntfy.sh/<тема>
+        val topic = value.trim().trim('/').substringAfterLast('/')
         ntfyStore.dataTopic = topic
         _state.update { it.copy(ntfyTopic = topic, ntfyStatus = "") }
     }
