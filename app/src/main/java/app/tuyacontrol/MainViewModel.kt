@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
-enum class Screen { Setup, Devices, Log, Energy, Tariffs, Sensor, Categories, CategoryDevices, Local, Heating, Duty, Map, Heat, Commands, RoomDevices, Backup, Nartis }
+enum class Screen { Setup, Devices, Log, Energy, Tariffs, Sensor, Categories, CategoryDevices, Local, Heating, Duty, Map, Heat, Commands, RoomDevices, Backup, Nartis, Compare }
 
 data class DeviceUi(
     val id: String,
@@ -591,7 +591,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun back(): Boolean {
         val s = _state.value
-        return if (s.screen == Screen.Tariffs) {
+        return if (s.screen == Screen.Tariffs || s.screen == Screen.Compare) {
             open(Screen.Energy); true
         } else if ((s.screen == Screen.Sensor || s.screen == Screen.Energy) && s.returnTo != null) {
             // Обратно туда, откуда открыли: в список устройств или в ту же категорию
