@@ -34,6 +34,7 @@ import app.tuyacontrol.ui.SetupScreen
 import app.tuyacontrol.ui.LocalScreen
 import app.tuyacontrol.nartis.nartisDeviceUi
 import app.tuyacontrol.ui.NartisScreen
+import app.tuyacontrol.ui.NartisCompareScreen
 import app.tuyacontrol.ui.HeatScreen
 import app.tuyacontrol.ui.HeatingScreen
 
@@ -140,6 +141,12 @@ private fun App(
     LaunchedEffect(energyDevices, state.screen) {
         if (state.screen == Screen.Energy || state.screen == Screen.Tariffs) {
             energyViewModel.setDevices(energyDevices)
+        }
+    }
+    LaunchedEffect(state.screen) {
+        // Новое чтение НАРТИС могло появиться, пока экран был закрыт
+        if (state.screen == Screen.Energy || state.screen == Screen.Compare) {
+            energyViewModel.reload()
         }
     }
 
@@ -396,7 +403,14 @@ private fun App(
             onHours = energyViewModel::setHours,
             onCustom = energyViewModel::openCustom,
             onCustomRange = energyViewModel::setCustomRange,
+            onOpenCompare = { viewModel.open(Screen.Compare) },
             onMessageShown = energyViewModel::messageShown,
+        )
+        Screen.Compare -> NartisCompareScreen(
+            compare = energy.nartisCompare,
+            devices = energy.devices,
+            onBack = { viewModel.back() },
+            onReload = energyViewModel::reload,
         )
         Screen.Tariffs -> TariffsScreen(
             tariffs = energy.tariffs,

@@ -14,8 +14,13 @@ import app.tuyacontrol.energy.EnergyMeta
 import app.tuyacontrol.energy.EnergyReport
 import app.tuyacontrol.energy.EnergyReports
 import app.tuyacontrol.energy.EnergySync
+import app.tuyacontrol.energy.EnergyWindow
 import app.tuyacontrol.energy.PeriodType
 import app.tuyacontrol.energy.Tariff
+import app.tuyacontrol.nartis.NartisCompare
+import app.tuyacontrol.nartis.NartisCompareBuilder
+import app.tuyacontrol.nartis.NartisSnapshot
+import app.tuyacontrol.nartis.NartisStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -41,6 +46,8 @@ data class EnergyUiState(
     val report: EnergyReport? = null,
     val meta: Map<String, EnergyMeta> = emptyMap(),
     val tariffs: List<Tariff> = emptyList(),
+    /** Сверка с НАРТИС; null — счётчик ещё не настроен или выбран один счётчик. */
+    val nartisCompare: NartisCompare? = null,
     val syncing: Boolean = false,
     val progress: String? = null,
     val message: String? = null,
@@ -52,6 +59,7 @@ private class Loaded(
     val profiles: Map<String, DoubleArray>,
     val tariffs: List<Tariff>,
     val meta: Map<String, EnergyMeta>,
+    val nartis: List<NartisSnapshot>,
 )
 
 class EnergyViewModel(application: Application) : AndroidViewModel(application) {
@@ -59,6 +67,7 @@ class EnergyViewModel(application: Application) : AndroidViewModel(application) 
     private val db = EnergyDb(application)
     private val sync = EnergySync(db)
     private val credentials = CredentialsStore(application)
+    private val nartisStore = NartisStore(application)
 
     private val _state = MutableStateFlow(EnergyUiState())
     val state: StateFlow<EnergyUiState> = _state.asStateFlow()
@@ -208,13 +217,17 @@ class EnergyViewModel(application: Application) : AndroidViewModel(application) 
             val s = _state.value
             val ids = s.selected?.let { listOf(it) } ?: s.devices.map { it.id }
             val (from, to) = s.custom?.let { it.start to it.end } ?: EnergyReports.range(s.period, s.anchor)
+            // Сверка может захватить день до начала периода — читаем с запасом.
+            val loadFrom = from.minusDays(2)
+            val loadTo = to.plusDays(1)
             val loaded = withContext(Dispatchers.IO) {
                 Loaded(
-                    days = db.getDays(ids, from, to),
-                    hourly = db.getHours(ids, from, to),
+                    days = db.getDays(ids, loadFrom, loadTo),
+                    hourly = db.getHours(ids, loadFrom, loadTo),
                     profiles = db.hourlyProfile(ids),
                     tariffs = db.tariffs(),
                     meta = s.devices.mapNotNull { d -> db.meta(d.id)?.let { d.id to it } }.toMap(),
+                    nartis = nartisStore.snapshots(),
                 )
             }
             val tariffs = loaded.tariffs
@@ -226,12 +239,30 @@ class EnergyViewModel(application: Application) : AndroidViewModel(application) 
                     s.hourFrom, s.hourTo, s.custom,
                 )
             }
+            // Сверка с НАРТИС имеет смысл только для всех счётчиков вместе
+            val compare = if (s.selected == null && s.devices.isNotEmpty()) {
+                withContext(Dispatchers.Default) {
+                    NartisCompareBuilder.build(
+                        history = loaded.nartis,
+                        fromMillis = EnergyWindow.dayStart(from),
+                        toMillis = EnergyWindow.dayStart(to.plusDays(1)),
+                        days = loaded.days,
+                        hourly = loaded.hourly,
+                        profiles = loaded.profiles,
+                        tariffs = tariffs,
+                        deviceIds = s.devices.map { it.id },
+                        deviceNames = names,
+                    )
+                }
+            } else {
+                null
+            }
             _state.update {
                 // Пока грузили, пользователь мог сменить период — применяем только актуальный отчёт
                 if (it.period == s.period && it.anchor == s.anchor && it.selected == s.selected &&
                     it.hourFrom == s.hourFrom && it.hourTo == s.hourTo && it.custom == s.custom
                 ) {
-                    it.copy(report = report, tariffs = tariffs, meta = meta)
+                    it.copy(report = report, tariffs = tariffs, meta = meta, nartisCompare = compare)
                 } else {
                     it.copy(tariffs = tariffs, meta = meta)
                 }

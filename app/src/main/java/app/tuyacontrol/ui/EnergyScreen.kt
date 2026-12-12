@@ -100,6 +100,7 @@ fun EnergyScreen(
     onHours: (Int, Int) -> Unit = { _, _ -> },
     onCustom: () -> Unit = {},
     onCustomRange: (LocalDate, LocalDate) -> Unit = { _, _ -> },
+    onOpenCompare: () -> Unit = {},
     onMessageShown: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -238,6 +239,19 @@ fun EnergyScreen(
             val report = state.report
             if (report != null) {
                 item { SummaryCard(report, state.tariffs.isEmpty(), onOpenTariffs) }
+
+                if (state.selected == null) {
+                    state.nartisCompare?.let { compare ->
+                        item {
+                            NartisCompareCard(
+                                compare = compare,
+                                hoursFiltered = state.period == PeriodType.DAY && state.custom == null &&
+                                    (state.hourFrom != 0 || state.hourTo != 24),
+                                onOpen = onOpenCompare,
+                            )
+                        }
+                    }
+                }
 
                 if (report.buckets.isNotEmpty()) {
                     item { BarChart(report.buckets, report.title) }
