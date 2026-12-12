@@ -48,9 +48,12 @@ private val FULL_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale("
 private fun compareTime(ms: Long, full: Boolean = false): String =
     (if (full) FULL_TIME else SHORT_TIME).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
 
-private fun signedKwh(v: Double): String {
+private fun plainKwh(v: Double): String =
+    String.format(Locale("ru"), "%.2f", v)
+
+private fun signedPlainKwh(v: Double): String {
     val sign = if (v >= 0) "+" else "−"
-    return sign + EnergyReports.kwh(abs(v))
+    return sign + plainKwh(abs(v))
 }
 
 private fun signedRub(v: Double): String {
@@ -121,18 +124,12 @@ fun NartisCompareCard(
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider()
                 Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth()) {
-                    Text(
-                        "По тарифам",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        "${EnergyReports.rub(official)} / ${EnergyReports.rub(compare.mineCost)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                Text(
+                    "По тарифам",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                CompareValueRow("НАРТИС", EnergyReports.rub(official), bold = true)
+                CompareValueRow("Мои счётчики", EnergyReports.rub(compare.mineCost), bold = true)
                 Text(
                     "разница ${signedRub(official - compare.mineCost)}",
                     style = MaterialTheme.typography.bodySmall,
@@ -345,11 +342,31 @@ private fun CompareSummaryCard(compare: NartisCompare) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     Text("НАРТИС (оплата)", style = MaterialTheme.typography.bodySmall)
-                    Text(EnergyReports.kwh(compare.officialKwh), style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        plainKwh(compare.officialKwh),
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        "кВт·ч",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text("Мои счётчики", style = MaterialTheme.typography.bodySmall)
-                    Text(EnergyReports.kwh(compare.mineKwh), style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        plainKwh(compare.mineKwh),
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        "кВт·ч",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -389,11 +406,44 @@ private fun CompareValueRow(name: String, value: String, bold: Boolean = false) 
 private fun CompareRegisterTable(registers: List<CompareRegister>) {
     val small = MaterialTheme.typography.bodySmall
     val label = MaterialTheme.typography.labelSmall
+    Text(
+        "Все значения — кВт·ч",
+        style = label,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 2.dp),
+    )
     Row(Modifier.fillMaxWidth()) {
-        Text("Зона", style = label, modifier = Modifier.weight(0.7f))
-        Text("НАРТИС", style = label, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-        Text("мои", style = label, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-        Text("разница", style = label, modifier = Modifier.weight(1.2f), textAlign = TextAlign.End)
+        Text(
+            "Зона",
+            style = label,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.weight(0.5f),
+        )
+        Text(
+            "НАРТИС",
+            style = label,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1.15f),
+        )
+        Text(
+            "мои",
+            style = label,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            "разница",
+            style = label,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1.25f),
+        )
     }
     registers.forEach { r ->
         Row(
@@ -401,26 +451,38 @@ private fun CompareRegisterTable(registers: List<CompareRegister>) {
                 .fillMaxWidth()
                 .padding(top = 2.dp),
         ) {
-            Text("Т${r.index + 1}", style = small, modifier = Modifier.weight(0.7f))
             Text(
-                r.officialKwh?.let { EnergyReports.kwh(it) } ?: "—",
+                "Т${r.index + 1}",
                 style = small,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.End,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(0.5f),
             )
             Text(
-                EnergyReports.kwh(r.mineKwh),
+                r.officialKwh?.let { plainKwh(it) } ?: "—",
                 style = small,
-                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                softWrap = false,
                 textAlign = TextAlign.End,
+                modifier = Modifier.weight(1.15f),
+            )
+            Text(
+                plainKwh(r.mineKwh),
+                style = small,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
             )
             val d = r.officialKwh?.minus(r.mineKwh)
             Text(
-                d?.let { signedKwh(it) } ?: "—",
+                d?.let { signedPlainKwh(it) } ?: "—",
                 style = small,
-                modifier = Modifier.weight(1.2f),
+                maxLines = 1,
+                softWrap = false,
                 textAlign = TextAlign.End,
                 fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1.25f),
             )
         }
     }
