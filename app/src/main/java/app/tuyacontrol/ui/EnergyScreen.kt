@@ -240,6 +240,10 @@ fun EnergyScreen(
             if (report != null) {
                 item { SummaryCard(report, state.tariffs.isEmpty(), onOpenTariffs) }
 
+                if (report.buckets.isNotEmpty()) {
+                    item { BarChart(report.buckets, report.title) }
+                }
+
                 if (state.selected == null) {
                     state.nartisCompare?.let { compare ->
                         item {
@@ -251,10 +255,6 @@ fun EnergyScreen(
                             )
                         }
                     }
-                }
-
-                if (report.buckets.isNotEmpty()) {
-                    item { BarChart(report.buckets, report.title) }
                 }
 
                 if (state.selected == null && report.perDevice.size > 1) {
