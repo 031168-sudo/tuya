@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
         // Ежедневная фоновая загрузка истории (~3:00)
         HistorySyncWorker.schedule(this)
         app.tuyacontrol.background.NartisReadWorker.schedule(this)
+        // Показания счётчика с дачи: читалка на J1 публикует их в ntfy
+        app.tuyacontrol.background.NtfyNartisWorker.schedule(this)
         // Замеры температуры конвекторов Rubetek (их облако истории не хранит)
         if (app.tuyacontrol.rubetek.RubetekStore(this).refreshToken != null) {
             app.tuyacontrol.rubetek.RubetekHistory.schedule(this)
@@ -204,6 +206,8 @@ private fun App(
             onStopScan = nartisViewModel::stopScan,
             onPin = nartisViewModel::setPin,
             onPassword = nartisViewModel::setPassword,
+            onNtfyTopic = nartisViewModel::setNtfyTopic,
+            onSyncNtfy = nartisViewModel::syncFromNtfy,
             onClearLog = nartisViewModel::clearLog,
         )
         Screen.Local -> LocalScreen(

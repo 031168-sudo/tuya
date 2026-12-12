@@ -7,12 +7,14 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.tuyacontrol.data.NtfyStore
 import app.tuyacontrol.nartis.MeterReading
 import app.tuyacontrol.nartis.NartisBle
 import app.tuyacontrol.nartis.NartisDevice
 import app.tuyacontrol.nartis.NartisMeter
 import app.tuyacontrol.nartis.NartisSnapshot
 import app.tuyacontrol.nartis.NartisStore
+import app.tuyacontrol.nartis.NtfyNartis
 import app.tuyacontrol.nartis.NusBridge
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +28,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class NartisUiState(
     val devices: List<NartisDevice> = emptyList(),
@@ -40,12 +45,17 @@ data class NartisUiState(
     val password: String = "00000001",
     val lastReadAt: Long = 0,
     val history: List<NartisSnapshot> = emptyList(),
+    /** Тема ntfy, в которую читалка на даче публикует показания. */
+    val ntfyTopic: String = "",
+    val ntfyBusy: Boolean = false,
+    val ntfyStatus: String = "",
 )
 
 /** Чтение счётчика НАРТИС по Bluetooth: поиск, подключение, показания. */
 class NartisViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = NartisStore(application)
+    private val ntfyStore = NtfyStore(application)
     private val initialHistory = store.snapshots()
 
     private val _state = MutableStateFlow(
@@ -53,6 +63,7 @@ class NartisViewModel(application: Application) : AndroidViewModel(application) 
             serial = store.serial,
             pin = store.pin,
             password = store.password,
+            ntfyTopic = ntfyStore.dataTopic,
             // После перезапуска показываем последние сохранённые показания (без токов/напряжений)
             reading = readingFromSnapshot(initialHistory.lastOrNull()),
             lastReadAt = initialHistory.lastOrNull()?.time ?: 0L,
@@ -78,6 +89,57 @@ class NartisViewModel(application: Application) : AndroidViewModel(application) 
         val serial = value.filter { it.isDigit() }.take(12)
         store.serial = serial
         _state.update { it.copy(serial = serial) }
+    }
+
+    fun setNtfyTopic(value: String) {
+        // Принимаем и голое имя темы, и адрес вида https://ntfy.sh/<тема>
+        val topic = value.trim().trim('/').substringAfterLast('/')
+        ntfyStore.dataTopic = topic
+        _state.update { it.copy(ntfyTopic = topic, ntfyStatus = "") }
+    }
+
+    /**
+     * Забирает показания из ntfy, куда их отправляет читалка на даче.
+     * В историю попадают общий расход и Т1–Т3; повторы по времени заменяются.
+     */
+    fun syncFromNtfy() {
+        val topic = _state.value.ntfyTopic.trim()
+        if (topic.isBlank()) {
+            _state.update { it.copy(ntfyStatus = "Укажите тему ntfy из читалки на даче") }
+            return
+        }
+        if (_state.value.ntfyBusy) return
+        _state.update { it.copy(ntfyBusy = true, ntfyStatus = "Запрашиваю ntfy…") }
+        viewModelScope.launch {
+            try {
+                val snapshots = withContext(Dispatchers.IO) { NtfyNartis.fetch(topic) }
+                val history = withContext(Dispatchers.IO) { store.merge(snapshots) }
+                val last = snapshots.lastOrNull()
+                _state.update { s ->
+                    // Данные из ntfy показываем, только если они свежее прочитанных по Bluetooth
+                    val fresher = last != null && last.time > s.lastReadAt
+                    s.copy(
+                        ntfyBusy = false,
+                        history = history,
+                        ntfyStatus = if (last == null) {
+                            "В ntfy нет показаний за 12 часов"
+                        } else {
+                            "Из ntfy: ${snapshots.size} показаний, последнее " +
+                                SimpleDateFormat("dd.MM, HH:mm", Locale("ru")).format(Date(last.time))
+                        },
+                        lastReadAt = maxOf(s.lastReadAt, last?.time ?: 0L),
+                        reading = if (fresher) readingFromSnapshot(last) else s.reading,
+                    )
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        ntfyBusy = false,
+                        ntfyStatus = "ntfy: ${e.message ?: e.javaClass.simpleName}",
+                    )
+                }
+            }
+        }
     }
 
     fun clearLog() = _state.update { it.copy(log = emptyList()) }
