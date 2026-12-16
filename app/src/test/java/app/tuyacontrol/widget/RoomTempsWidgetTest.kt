@@ -84,7 +84,7 @@ class RoomTempsWidgetTest {
     }
 
     private fun rooms(n: Int) =
-        (1..n).map { WidgetRoom("r$it", "Комната $it", null, false) }
+        (1..n).map { WidgetRoom("r$it", "Комната $it", null, false, null) }
 
     @Test
     fun columnsAreBalancedFivePerColumn() {
