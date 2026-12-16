@@ -6,16 +6,23 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingStart="12dp"
-    android:paddingTop="7dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="7dp">
+    android:paddingStart="10dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_marginEnd="5dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_ic_thermo" />
 
         <TextView
             android:id="@+id/widget_title"
@@ -29,6 +36,13 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginEnd="3dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_ic_refresh" />
+
         <TextView
             android:id="@+id/widget_updated"
             style="@style/WidgetUpdated"
@@ -40,8 +54,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="3dp"
         android:background="@color/widget_divider"
         android:orientation="horizontal" />
 
@@ -73,6 +87,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -83,11 +98,25 @@
                     android:layout_weight="1"
                     android:text="Гостиная" />
 
+                <ProgressBar
+                    android:id="@+id/left_bar1"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/left_temp1"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -96,6 +125,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -106,11 +136,25 @@
                     android:layout_weight="1"
                     android:text="Спальня" />
 
+                <ProgressBar
+                    android:id="@+id/left_bar2"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/left_temp2"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -119,6 +163,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -129,11 +174,25 @@
                     android:layout_weight="1"
                     android:text="Спальня2" />
 
+                <ProgressBar
+                    android:id="@+id/left_bar3"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/left_temp3"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -142,6 +201,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -152,11 +212,25 @@
                     android:layout_weight="1"
                     android:text="Кухня" />
 
+                <ProgressBar
+                    android:id="@+id/left_bar4"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/left_temp4"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -165,6 +239,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -175,11 +250,25 @@
                     android:layout_weight="1"
                     android:text="Ванная" />
 
+                <ProgressBar
+                    android:id="@+id/left_bar5"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/left_temp5"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
         </LinearLayout>
@@ -187,7 +276,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -196,6 +285,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -206,11 +296,25 @@
                     android:layout_weight="1"
                     android:text="Коридор" />
 
+                <ProgressBar
+                    android:id="@+id/right_bar1"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/right_temp1"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -219,6 +323,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -229,11 +334,25 @@
                     android:layout_weight="1"
                     android:text="Федина" />
 
+                <ProgressBar
+                    android:id="@+id/right_bar2"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/right_temp2"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -242,6 +361,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -252,11 +372,25 @@
                     android:layout_weight="1"
                     android:text="Танина" />
 
+                <ProgressBar
+                    android:id="@+id/right_bar3"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/right_temp3"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -265,6 +399,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -275,11 +410,25 @@
                     android:layout_weight="1"
                     android:text="Колина" />
 
+                <ProgressBar
+                    android:id="@+id/right_bar4"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/right_temp4"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
 
@@ -288,6 +437,7 @@
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:layout_marginBottom="1dp"
                 android:layout_weight="1">
 
                 <TextView
@@ -298,11 +448,25 @@
                     android:layout_weight="1"
                     android:text="Летняя кухня" />
 
+                <ProgressBar
+                    android:id="@+id/right_bar5"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="30dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_temp_bar" />
+
                 <TextView
                     android:id="@+id/right_temp5"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
         </LinearLayout>

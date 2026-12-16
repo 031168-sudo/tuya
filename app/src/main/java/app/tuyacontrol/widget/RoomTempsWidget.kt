@@ -6,8 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
-import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -36,11 +34,17 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
+internal data class WidgetReading(
+    val temp: RoomTemp?,
+    val setpoint: Double?,
+)
+
 internal data class WidgetRoom(
     val id: String,
     val name: String,
     val value: Double?,
     val stale: Boolean,
+    val setpoint: Double?,
 )
 
 internal data class WidgetSnapshot(
@@ -58,17 +62,18 @@ internal const val MAX_COLUMN_ROWS = 5
 internal fun buildWidgetRooms(
     floors: List<PlanFloor>,
     settings: Map<String, RoomSetting>,
-    tempOf: (String) -> RoomTemp?,
+    readingOf: (String) -> WidgetReading?,
 ): List<WidgetRoom> = floors.flatMap { floor ->
     floor.rooms.mapNotNull { room ->
         val setting = settings[room.id] ?: return@mapNotNull null
         val deviceId = setting.deviceId ?: return@mapNotNull null
-        val temp = tempOf(deviceId)
+        val reading = readingOf(deviceId)
         WidgetRoom(
             id = room.id,
             name = setting.name ?: room.name,
-            value = temp?.value,
-            stale = temp?.stale ?: false,
+            value = reading?.temp?.value,
+            stale = reading?.temp?.stale ?: false,
+            setpoint = reading?.setpoint,
         )
     }
 }
@@ -78,6 +83,16 @@ internal fun splitWidgetColumns(rooms: List<WidgetRoom>): Pair<List<WidgetRoom>,
     val shown = rooms.take(MAX_COLUMN_ROWS * 2)
     val left = ((shown.size + 1) / 2).coerceAtMost(MAX_COLUMN_ROWS)
     return shown.take(left) to shown.drop(left)
+}
+
+/**
+ * Положение движка на полоске: доля от 0° до уставки в процентах (1..100).
+ * Нет уставки или нет текущего показания — 0 (движок не рисуется, только дорожка).
+ */
+internal fun widgetBarProgress(value: Double?, setpoint: Double?): Int {
+    val sp = setpoint?.takeIf { it.isFinite() && it > 0.0 } ?: return 0
+    val v = value ?: return 0
+    return ((v / sp) * 100.0).roundToInt().coerceIn(0, 100).coerceAtLeast(1)
 }
 
 private const val PREFS = "room_temps_widget"
@@ -93,11 +108,13 @@ internal fun loadWidgetSnapshot(context: Context): WidgetSnapshot? = try {
             val rooms = (0 until arr.length()).mapNotNull { i ->
                 val r = arr.optJSONObject(i) ?: return@mapNotNull null
                 val raw = r.opt("value")
+                val rawSetpoint = r.opt("setpoint")
                 WidgetRoom(
                     id = r.optString("id"),
                     name = r.optString("name"),
                     value = (raw as? Number)?.toDouble(),
                     stale = r.optBoolean("stale", false),
+                    setpoint = (rawSetpoint as? Number)?.toDouble(),
                 )
             }
             WidgetSnapshot(root.optLong("updatedAt", 0L), rooms)
@@ -116,7 +133,8 @@ internal fun saveWidgetSnapshot(context: Context, snapshot: WidgetSnapshot) {
                 .put("id", r.id)
                 .put("name", r.name)
                 .put("value", r.value ?: JSONObject.NULL)
-                .put("stale", r.stale),
+                .put("stale", r.stale)
+                .put("setpoint", r.setpoint ?: JSONObject.NULL),
         )
     }
     val root = JSONObject().put("updatedAt", snapshot.updatedAt).put("rooms", arr)
@@ -178,7 +196,9 @@ class RoomTempsWidget : AppWidgetProvider() {
             val ctx = context.applicationContext
             val byId = devices.associateBy { it.id }
             val rooms = buildWidgetRooms(HousePlan.load(ctx), RoomStore(ctx).load()) { deviceId ->
-                byId[deviceId]?.let { deviceTemperature(it) ?: RoomTemp(null, false) }
+                byId[deviceId]?.let { d ->
+                    WidgetReading(deviceTemperature(d), d.setpointCurrent)
+                }
             }
             saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), rooms))
             renderAll(ctx)
@@ -218,8 +238,8 @@ class RoomTempsWidget : AppWidgetProvider() {
                 rv.setViewVisibility(R.id.widget_body, View.VISIBLE)
                 rv.setViewVisibility(R.id.widget_empty, View.GONE)
                 val (left, right) = splitWidgetColumns(rooms)
-                bindColumn(ctx, rv, left, LEFT_ROWS, LEFT_NAMES, LEFT_TEMPS)
-                bindColumn(ctx, rv, right, RIGHT_ROWS, RIGHT_NAMES, RIGHT_TEMPS)
+                bindColumn(ctx, rv, left, LEFT_ROWS, LEFT_NAMES, LEFT_TEMPS, LEFT_BARS)
+                bindColumn(ctx, rv, right, RIGHT_ROWS, RIGHT_NAMES, RIGHT_TEMPS, RIGHT_BARS)
             }
             val map = mapIntent(ctx)
             rv.setOnClickPendingIntent(R.id.widget_root, map)
@@ -235,8 +255,10 @@ class RoomTempsWidget : AppWidgetProvider() {
             rows: IntArray,
             names: IntArray,
             temps: IntArray,
+            bars: IntArray,
         ) {
-            val subColor = ContextCompat.getColor(ctx, R.color.widget_text_sub)
+            val mutedColor = ContextCompat.getColor(ctx, R.color.widget_pill_text_muted)
+            val brightColor = ContextCompat.getColor(ctx, R.color.widget_pill_text)
             for (i in rows.indices) {
                 val room = rooms.getOrNull(i)
                 val rowId = rows[i]
@@ -249,23 +271,32 @@ class RoomTempsWidget : AppWidgetProvider() {
                 val value = room.value
                 val tempText: String
                 val tempColor: Int
+                val pillRes: Int
                 when {
                     value != null && !room.stale -> {
                         tempText = formatTemp(value)
-                        tempColor = tempTextColor(ctx, value)
+                        tempColor = brightColor
+                        pillRes = pillRes(value)
                     }
                     value != null -> {
-                        // Датчик не в сети или выключен — показываем серым
+                        // Датчик не в сети или выключен — приглушённая плашка
                         tempText = formatTemp(value)
-                        tempColor = subColor
+                        tempColor = mutedColor
+                        pillRes = R.drawable.widget_pill_none
                     }
                     else -> {
                         tempText = "—"
-                        tempColor = subColor
+                        tempColor = mutedColor
+                        pillRes = R.drawable.widget_pill_none
                     }
                 }
                 rv.setTextViewText(temps[i], tempText)
                 rv.setTextColor(temps[i], tempColor)
+                rv.setInt(temps[i], "setBackgroundResource", pillRes)
+
+                // Полоска: шкала от 0° до уставки, движок — на текущей температуре.
+                // Нет уставки (или нет показания) — progress 0: видна только пустая дорожка без движка.
+                rv.setProgressBar(bars[i], 100, widgetBarProgress(value, room.setpoint), false)
                 rv.setOnClickPendingIntent(rowId, roomIntent(ctx, room.id))
             }
         }
@@ -273,39 +304,12 @@ class RoomTempsWidget : AppWidgetProvider() {
         private fun formatTemp(value: Double): String =
             String.format(Locale("ru"), "%.1f°", value)
 
-        // Цвет текста температуры: та же логика холодно → комфорт → жарко, но насыщеннее,
-        // чтобы читалось на светлой подложке. Для тёмной темы — светлее.
-        private val LIGHT_TEMP_STOPS = listOf(
-            14.0 to Color.rgb(0x3F, 0x6F, 0xD8), // синий
-            18.0 to Color.rgb(0x2C, 0x94, 0xA8), // бирюзовый
-            21.0 to Color.rgb(0x2E, 0x9A, 0x57), // зелёный
-            23.5 to Color.rgb(0xD6, 0x8A, 0x00), // янтарный
-            26.0 to Color.rgb(0xD9, 0x4B, 0x38), // коралловый
-        )
-        private val NIGHT_TEMP_STOPS = listOf(
-            14.0 to Color.rgb(0x7F, 0xA7, 0xFF),
-            18.0 to Color.rgb(0x55, 0xC6, 0xDC),
-            21.0 to Color.rgb(0x5F, 0xD0, 0x8D),
-            23.5 to Color.rgb(0xF0, 0xB4, 0x4C),
-            26.0 to Color.rgb(0xF4, 0x7C, 0x68),
-        )
-
-        private fun tempTextColor(ctx: Context, value: Double): Int {
-            val night = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-            val stops = if (night) NIGHT_TEMP_STOPS else LIGHT_TEMP_STOPS
-            val v = value.coerceIn(stops.first().first, stops.last().first)
-            var i = 0
-            while (i < stops.size - 2 && v >= stops[i + 1].first) i++
-            val (t0, c0) = stops[i]
-            val (t1, c1) = stops[i + 1]
-            val f = ((v - t0) / (t1 - t0)).toFloat().coerceIn(0f, 1f)
-            fun channel(a: Int, b: Int, shift: Int): Int {
-                val x = (a shr shift) and 0xFF
-                val y = (b shr shift) and 0xFF
-                return (x + (y - x) * f).roundToInt().coerceIn(0, 255)
-            }
-            return Color.rgb(channel(c0, c1, 16), channel(c0, c1, 8), channel(c0, c1, 0))
+        private fun pillRes(value: Double): Int = when {
+            value < 16.0 -> R.drawable.widget_pill_cold
+            value < 19.5 -> R.drawable.widget_pill_cool
+            value < 22.25 -> R.drawable.widget_pill_comfort
+            value < 24.75 -> R.drawable.widget_pill_warm
+            else -> R.drawable.widget_pill_hot
         }
 
         private fun roomIntent(ctx: Context, roomId: String): PendingIntent {
@@ -344,6 +348,9 @@ class RoomTempsWidget : AppWidgetProvider() {
         private val LEFT_TEMPS = intArrayOf(
             R.id.left_temp1, R.id.left_temp2, R.id.left_temp3, R.id.left_temp4, R.id.left_temp5,
         )
+        private val LEFT_BARS = intArrayOf(
+            R.id.left_bar1, R.id.left_bar2, R.id.left_bar3, R.id.left_bar4, R.id.left_bar5,
+        )
         private val RIGHT_ROWS = intArrayOf(
             R.id.right_row1, R.id.right_row2, R.id.right_row3, R.id.right_row4, R.id.right_row5,
         )
@@ -352,6 +359,9 @@ class RoomTempsWidget : AppWidgetProvider() {
         )
         private val RIGHT_TEMPS = intArrayOf(
             R.id.right_temp1, R.id.right_temp2, R.id.right_temp3, R.id.right_temp4, R.id.right_temp5,
+        )
+        private val RIGHT_BARS = intArrayOf(
+            R.id.right_bar1, R.id.right_bar2, R.id.right_bar3, R.id.right_bar4, R.id.right_bar5,
         )
     }
 }

@@ -43,34 +43,48 @@ class RoomTempsWidgetTest {
             "d" to RoomSetting(deviceId = "dev3"), // датчик есть, данных сейчас нет
             "e" to RoomSetting(name = "Летняя кухня", deviceId = "dev4"),
         )
-        val temps = mapOf(
-            "dev1" to RoomTemp(21.5, stale = false),
-            "dev2" to RoomTemp(19.0, stale = true),
-            "dev4" to RoomTemp(25.0, stale = false),
+        val readings = mapOf(
+            "dev1" to WidgetReading(RoomTemp(21.5, stale = false), 25.0),
+            "dev2" to WidgetReading(RoomTemp(19.0, stale = true), null),
+            "dev4" to WidgetReading(RoomTemp(25.0, stale = false), 30.0),
         )
 
-        val result = buildWidgetRooms(floors, settings) { temps[it] }
+        val result = buildWidgetRooms(floors, settings) { readings[it] }
 
         assertEquals(listOf("a", "c", "d", "e"), result.map { it.id })
         assertEquals("Спальня", result[0].name)
         assertEquals(21.5, result[0].value!!, 1e-9)
         assertEquals(false, result[0].stale)
+        assertEquals(25.0, result[0].setpoint!!, 1e-9)
         assertEquals("Комната 3", result[1].name)
         assertEquals(19.0, result[1].value!!, 1e-9)
         assertTrue(result[1].stale)
+        assertNull(result[1].setpoint)
         assertNull(result[2].value)
+        assertNull(result[2].setpoint)
         assertEquals("Летняя кухня", result[3].name)
         assertEquals(25.0, result[3].value!!, 1e-9)
+        assertEquals(30.0, result[3].setpoint!!, 1e-9)
+    }
+
+    @Test
+    fun barProgressFromZeroToSetpoint() {
+        assertEquals(0, widgetBarProgress(22.0, null)) // нет уставки — движка нет
+        assertEquals(0, widgetBarProgress(null, 25.0)) // нет показания — движка нет
+        assertEquals(0, widgetBarProgress(22.0, 0.0)) // некорректная уставка
+        assertEquals(60, widgetBarProgress(15.0, 25.0))
+        assertEquals(100, widgetBarProgress(30.0, 25.0)) // выше уставки — край
+        assertEquals(1, widgetBarProgress(0.0, 25.0)) // 0° — у левого края, но виден
     }
 
     @Test
     fun roomsWithoutSensorAreSkippedEntirely() {
-        val result = buildWidgetRooms(floors, emptyMap()) { RoomTemp(21.0, false) }
+        val result = buildWidgetRooms(floors, emptyMap()) { WidgetReading(RoomTemp(21.0, false), null) }
         assertTrue(result.isEmpty())
     }
 
     private fun rooms(n: Int) =
-        (1..n).map { WidgetRoom("r$it", "Комната $it", null, false) }
+        (1..n).map { WidgetRoom("r$it", "Комната $it", null, false, null) }
 
     @Test
     fun columnsAreBalancedFivePerColumn() {
