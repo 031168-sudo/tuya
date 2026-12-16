@@ -1,10 +1,13 @@
 package app.tuyacontrol
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.tuyacontrol.background.HistorySyncWorker
 import app.tuyacontrol.background.SyncTargets
 import androidx.activity.ComponentActivity
@@ -69,10 +72,35 @@ class MainActivity : ComponentActivity() {
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+        // Виджет «Температура в доме»: фоновая задача раз в 15 минут
+        app.tuyacontrol.widget.RoomTempsWidget.schedule(this)
+        handleWidgetIntent(intent)
         setContent {
             AppTheme {
                 App(viewModel, energyViewModel, sensorViewModel, heatingViewModel, dutyViewModel, nartisViewModel)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleWidgetIntent(intent)
+    }
+
+    /** Нажатие на комнату виджета — открыть её устройства, на фон — «Карту». */
+    private fun handleWidgetIntent(intent: Intent?) {
+        if (intent == null) return
+        val room = intent.getStringExtra(app.tuyacontrol.widget.RoomTempsWidget.EXTRA_ROOM)
+        val openMap = intent.action == app.tuyacontrol.widget.RoomTempsWidget.ACTION_OPEN_MAP
+        // Убираем метку, чтобы поворот экрана не открывал экран повторно
+        intent.removeExtra(app.tuyacontrol.widget.RoomTempsWidget.EXTRA_ROOM)
+        if (room != null || openMap) intent.action = null
+        if (viewModel.state.value.credentials == null) return
+        if (!room.isNullOrBlank()) {
+            viewModel.openRoom(room)
+        } else if (openMap && viewModel.state.value.screen != Screen.Map) {
+            viewModel.open(Screen.Map)
         }
     }
 
@@ -163,6 +191,14 @@ private fun App(
     var roomNamesVersion by remember { mutableStateOf(0) }
     val roomNames = remember(state.screen, roomNamesVersion) { app.tuyacontrol.data.roomNames(context) }
     val roomNameMap = remember(roomNames) { roomNames.toMap() }
+    // Виджет «Температура в доме» — по свежим данным приложения
+    LaunchedEffect(state.devices, roomNamesVersion) {
+        if (state.devices.isNotEmpty()) {
+            withContext(Dispatchers.IO) {
+                app.tuyacontrol.widget.RoomTempsWidget.updateFromDevices(context, state.devices)
+            }
+        }
+    }
     val openEnergy: (String?) -> Unit = { deviceId ->
         energyViewModel.select(deviceId)
         viewModel.open(Screen.Energy)
