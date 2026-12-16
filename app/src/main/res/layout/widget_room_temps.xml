@@ -4,13 +4,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -28,18 +31,34 @@
 
         <TextView
             android:id="@+id/widget_updated"
+            style="@style/WidgetUpdated"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="—"
-            android:textColor="@color/widget_text_sub"
-            android:textSize="10sp" />
+            android:text="—" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="7dp"
+        android:background="@color/widget_divider"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/widget_empty"
+        style="@style/WidgetEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:text="@string/widget_no_sensors"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/widget_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -48,38 +67,23 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                style="@style/WidgetFloorTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="2dp"
-                android:text="1-й этаж" />
-
-            <TextView
-                android:id="@+id/f1_empty"
-                style="@style/WidgetEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_no_sensors"
-                android:visibility="gone" />
-
             <LinearLayout
-                android:id="@+id/f1_row1"
+                android:id="@+id/left_row1"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f1_name1"
+                    android:id="@+id/left_name1"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 1" />
+                    android:text="Гостиная" />
 
                 <TextView
-                    android:id="@+id/f1_temp1"
+                    android:id="@+id/left_temp1"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -87,22 +91,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f1_row2"
+                android:id="@+id/left_row2"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f1_name2"
+                    android:id="@+id/left_name2"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 2" />
+                    android:text="Спальня" />
 
                 <TextView
-                    android:id="@+id/f1_temp2"
+                    android:id="@+id/left_temp2"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -110,22 +114,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f1_row3"
+                android:id="@+id/left_row3"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f1_name3"
+                    android:id="@+id/left_name3"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 3" />
+                    android:text="Спальня2" />
 
                 <TextView
-                    android:id="@+id/f1_temp3"
+                    android:id="@+id/left_temp3"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -133,22 +137,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f1_row4"
+                android:id="@+id/left_row4"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f1_name4"
+                    android:id="@+id/left_name4"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 4" />
+                    android:text="Кухня" />
 
                 <TextView
-                    android:id="@+id/f1_temp4"
+                    android:id="@+id/left_temp4"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -156,22 +160,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f1_row5"
+                android:id="@+id/left_row5"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f1_name5"
+                    android:id="@+id/left_name5"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 5" />
+                    android:text="Ванная" />
 
                 <TextView
-                    android:id="@+id/f1_temp5"
+                    android:id="@+id/left_temp5"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -179,22 +183,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f1_row6"
+                android:id="@+id/left_row6"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f1_name6"
+                    android:id="@+id/left_name6"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Тамбур" />
+                    android:text="Коридор" />
 
                 <TextView
-                    android:id="@+id/f1_temp6"
+                    android:id="@+id/left_temp6"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -205,42 +209,27 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                style="@style/WidgetFloorTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="2dp"
-                android:text="2-й этаж" />
-
-            <TextView
-                android:id="@+id/f2_empty"
-                style="@style/WidgetEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_no_sensors"
-                android:visibility="gone" />
-
             <LinearLayout
-                android:id="@+id/f2_row1"
+                android:id="@+id/right_row1"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f2_name1"
+                    android:id="@+id/right_name1"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 6" />
+                    android:text="Федина" />
 
                 <TextView
-                    android:id="@+id/f2_temp1"
+                    android:id="@+id/right_temp1"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -248,22 +237,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f2_row2"
+                android:id="@+id/right_row2"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f2_name2"
+                    android:id="@+id/right_name2"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 7" />
+                    android:text="Танина" />
 
                 <TextView
-                    android:id="@+id/f2_temp2"
+                    android:id="@+id/right_temp2"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -271,22 +260,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f2_row3"
+                android:id="@+id/right_row3"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f2_name3"
+                    android:id="@+id/right_name3"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 8" />
+                    android:text="Колина" />
 
                 <TextView
-                    android:id="@+id/f2_temp3"
+                    android:id="@+id/right_temp3"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -294,22 +283,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f2_row4"
+                android:id="@+id/right_row4"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f2_name4"
+                    android:id="@+id/right_name4"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 9" />
+                    android:text="Летняя кухня" />
 
                 <TextView
-                    android:id="@+id/f2_temp4"
+                    android:id="@+id/right_temp4"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -317,22 +306,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f2_row5"
+                android:id="@+id/right_row5"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f2_name5"
+                    android:id="@+id/right_name5"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Коридор" />
+                    android:text="" />
 
                 <TextView
-                    android:id="@+id/f2_temp5"
+                    android:id="@+id/right_temp5"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -340,22 +329,22 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/f2_row6"
+                android:id="@+id/right_row6"
                 style="@style/WidgetRoomRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp">
+                android:layout_marginBottom="2dp">
 
                 <TextView
-                    android:id="@+id/f2_name6"
+                    android:id="@+id/right_name6"
                     style="@style/WidgetRoomName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Комната 10" />
+                    android:text="" />
 
                 <TextView
-                    android:id="@+id/f2_temp6"
+                    android:id="@+id/right_temp6"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

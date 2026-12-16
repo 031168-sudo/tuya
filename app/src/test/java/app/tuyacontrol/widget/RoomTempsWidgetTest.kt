@@ -35,13 +35,13 @@ class RoomTempsWidgetTest {
     )
 
     @Test
-    fun onlyFirstTwoFloorsAndRoomsWithSensor() {
+    fun flatListOfAllFloorsWithSensorOnly() {
         val settings = mapOf(
             "a" to RoomSetting(name = "Спальня", deviceId = "dev1"),
             "b" to RoomSetting(name = "Без датчика"),
             "c" to RoomSetting(deviceId = "dev2"),
             "d" to RoomSetting(deviceId = "dev3"), // датчик есть, данных сейчас нет
-            "e" to RoomSetting(deviceId = "dev4"),
+            "e" to RoomSetting(name = "Летняя кухня", deviceId = "dev4"),
         )
         val temps = mapOf(
             "dev1" to RoomTemp(21.5, stale = false),
@@ -49,26 +49,52 @@ class RoomTempsWidgetTest {
             "dev4" to RoomTemp(25.0, stale = false),
         )
 
-        val result = buildWidgetFloors(floors, settings) { temps[it] }
+        val result = buildWidgetRooms(floors, settings) { temps[it] }
 
-        assertEquals(listOf("floor1", "floor2"), result.map { it.id })
-        val f1 = result[0].rooms
-        assertEquals(listOf("a", "c"), f1.map { it.id })
-        assertEquals("Спальня", f1[0].name)
-        assertEquals(21.5, f1[0].value!!, 1e-9)
-        assertEquals(false, f1[0].stale)
-        assertEquals("Комната 3", f1[1].name)
-        assertEquals(19.0, f1[1].value!!, 1e-9)
-        assertTrue(f1[1].stale)
-        val f2 = result[1].rooms
-        assertEquals(listOf("d"), f2.map { it.id })
-        assertNull(f2[0].value)
+        assertEquals(listOf("a", "c", "d", "e"), result.map { it.id })
+        assertEquals("Спальня", result[0].name)
+        assertEquals(21.5, result[0].value!!, 1e-9)
+        assertEquals(false, result[0].stale)
+        assertEquals("Комната 3", result[1].name)
+        assertEquals(19.0, result[1].value!!, 1e-9)
+        assertTrue(result[1].stale)
+        assertNull(result[2].value)
+        assertEquals("Летняя кухня", result[3].name)
+        assertEquals(25.0, result[3].value!!, 1e-9)
     }
 
     @Test
     fun roomsWithoutSensorAreSkippedEntirely() {
-        val result = buildWidgetFloors(floors, emptyMap()) { RoomTemp(21.0, false) }
-        assertEquals(listOf("floor1", "floor2"), result.map { it.id })
-        assertTrue(result.all { it.rooms.isEmpty() })
+        val result = buildWidgetRooms(floors, emptyMap()) { RoomTemp(21.0, false) }
+        assertTrue(result.isEmpty())
+    }
+
+    private fun rooms(n: Int) =
+        (1..n).map { WidgetRoom("r$it", "Комната $it", null, false) }
+
+    @Test
+    fun columnsAreBalanced() {
+        splitWidgetColumns(rooms(10)).let {
+            assertEquals(5, it.first.size)
+            assertEquals(5, it.second.size)
+            assertEquals("r1", it.first.first().id)
+            assertEquals("r6", it.second.first().id)
+        }
+        splitWidgetColumns(rooms(9)).let {
+            assertEquals(5, it.first.size)
+            assertEquals(4, it.second.size)
+        }
+        splitWidgetColumns(rooms(1)).let {
+            assertEquals(1, it.first.size)
+            assertEquals(0, it.second.size)
+        }
+        splitWidgetColumns(rooms(12)).let {
+            assertEquals(6, it.first.size)
+            assertEquals(6, it.second.size)
+        }
+        splitWidgetColumns(rooms(14)).let {
+            assertEquals(6, it.first.size)
+            assertEquals(6, it.second.size)
+        }
     }
 }

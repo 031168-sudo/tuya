@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -32,6 +34,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 
 internal data class WidgetRoom(
     val id: String,
@@ -40,45 +43,41 @@ internal data class WidgetRoom(
     val stale: Boolean,
 )
 
-internal data class WidgetFloor(
-    val id: String,
-    val title: String,
+internal data class WidgetSnapshot(
+    val updatedAt: Long,
     val rooms: List<WidgetRoom>,
 )
 
-internal data class WidgetSnapshot(
-    val updatedAt: Long,
-    val floors: List<WidgetFloor>,
-)
+/** Максимум строк в каждой колонке (12 комнат в двух колонках). */
+internal const val MAX_COLUMN_ROWS = 6
 
 /**
- * Комнаты 1-го и 2-го этажа для виджета: только те, у которых в настройках комнаты выбран датчик
- * температуры. Название — из настроек комнаты, иначе из плана.
+ * Плоский список комнат всех этажей (включая Летнюю кухню) в порядке плана:
+ * только комнаты с назначенным датчиком температуры и с названием из настроек комнаты.
  */
-internal fun buildWidgetFloors(
+internal fun buildWidgetRooms(
     floors: List<PlanFloor>,
     settings: Map<String, RoomSetting>,
     tempOf: (String) -> RoomTemp?,
-): List<WidgetFloor> {
-    val chosen = floors.filter { it.id == "floor1" || it.id == "floor2" }
-        .ifEmpty { floors.take(2) }
-    return chosen.map { floor ->
-        WidgetFloor(
-            id = floor.id,
-            title = floor.title,
-            rooms = floor.rooms.mapNotNull { room ->
-                val setting = settings[room.id] ?: return@mapNotNull null
-                val deviceId = setting.deviceId ?: return@mapNotNull null
-                val temp = tempOf(deviceId)
-                WidgetRoom(
-                    id = room.id,
-                    name = setting.name ?: room.name,
-                    value = temp?.value,
-                    stale = temp?.stale ?: false,
-                )
-            },
+): List<WidgetRoom> = floors.flatMap { floor ->
+    floor.rooms.mapNotNull { room ->
+        val setting = settings[room.id] ?: return@mapNotNull null
+        val deviceId = setting.deviceId ?: return@mapNotNull null
+        val temp = tempOf(deviceId)
+        WidgetRoom(
+            id = room.id,
+            name = setting.name ?: room.name,
+            value = temp?.value,
+            stale = temp?.stale ?: false,
         )
     }
+}
+
+/** Две колонки: левая чуть больше или равна правой, не больше 6 строк в каждой. */
+internal fun splitWidgetColumns(rooms: List<WidgetRoom>): Pair<List<WidgetRoom>, List<WidgetRoom>> {
+    val shown = rooms.take(MAX_COLUMN_ROWS * 2)
+    val left = ((shown.size + 1) / 2).coerceAtMost(MAX_COLUMN_ROWS)
+    return shown.take(left) to shown.drop(left)
 }
 
 private const val PREFS = "room_temps_widget"
@@ -89,26 +88,20 @@ internal fun loadWidgetSnapshot(context: Context): WidgetSnapshot? = try {
     val text = prefs.getString(KEY_SNAPSHOT, null)
     if (text == null) null else {
         val root = JSONObject(text)
-        val floorsArr = root.optJSONArray("floors") ?: JSONArray()
-        val floors = (0 until floorsArr.length()).mapNotNull { i ->
-            val f = floorsArr.optJSONObject(i) ?: return@mapNotNull null
-            val roomsArr = f.optJSONArray("rooms") ?: JSONArray()
-            WidgetFloor(
-                id = f.optString("id"),
-                title = f.optString("title"),
-                rooms = (0 until roomsArr.length()).mapNotNull { j ->
-                    val r = roomsArr.optJSONObject(j) ?: return@mapNotNull null
-                    val raw = r.opt("value")
-                    WidgetRoom(
-                        id = r.optString("id"),
-                        name = r.optString("name"),
-                        value = (raw as? Number)?.toDouble(),
-                        stale = r.optBoolean("stale", false),
-                    )
-                },
-            )
+        val arr = root.optJSONArray("rooms")
+        if (arr == null) null else {
+            val rooms = (0 until arr.length()).mapNotNull { i ->
+                val r = arr.optJSONObject(i) ?: return@mapNotNull null
+                val raw = r.opt("value")
+                WidgetRoom(
+                    id = r.optString("id"),
+                    name = r.optString("name"),
+                    value = (raw as? Number)?.toDouble(),
+                    stale = r.optBoolean("stale", false),
+                )
+            }
+            WidgetSnapshot(root.optLong("updatedAt", 0L), rooms)
         }
-        WidgetSnapshot(root.optLong("updatedAt", 0L), floors)
     }
 } catch (e: Exception) {
     AppLog.e("Виджет: не удалось прочитать сохранённые температуры", e)
@@ -116,26 +109,22 @@ internal fun loadWidgetSnapshot(context: Context): WidgetSnapshot? = try {
 }
 
 internal fun saveWidgetSnapshot(context: Context, snapshot: WidgetSnapshot) {
-    val floors = JSONArray()
-    snapshot.floors.forEach { f ->
-        val rooms = JSONArray()
-        f.rooms.forEach { r ->
-            rooms.put(
-                JSONObject()
-                    .put("id", r.id)
-                    .put("name", r.name)
-                    .put("value", r.value ?: JSONObject.NULL)
-                    .put("stale", r.stale),
-            )
-        }
-        floors.put(JSONObject().put("id", f.id).put("title", f.title).put("rooms", rooms))
+    val arr = JSONArray()
+    snapshot.rooms.forEach { r ->
+        arr.put(
+            JSONObject()
+                .put("id", r.id)
+                .put("name", r.name)
+                .put("value", r.value ?: JSONObject.NULL)
+                .put("stale", r.stale),
+        )
     }
-    val root = JSONObject().put("updatedAt", snapshot.updatedAt).put("floors", floors)
+    val root = JSONObject().put("updatedAt", snapshot.updatedAt).put("rooms", arr)
     context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         .edit().putString(KEY_SNAPSHOT, root.toString()).apply()
 }
 
-/** Виджет «Температура в доме» на домашнем экране: комнаты 1-го и 2-го этажа в двух колонках. */
+/** Виджет «Температура в доме» на домашнем экране: все комнаты с датчиками в двух колонках. */
 class RoomTempsWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -188,10 +177,10 @@ class RoomTempsWidget : AppWidgetProvider() {
         fun updateFromDevices(context: Context, devices: List<DeviceUi>) {
             val ctx = context.applicationContext
             val byId = devices.associateBy { it.id }
-            val floors = buildWidgetFloors(HousePlan.load(ctx), RoomStore(ctx).load()) { deviceId ->
+            val rooms = buildWidgetRooms(HousePlan.load(ctx), RoomStore(ctx).load()) { deviceId ->
                 byId[deviceId]?.let { deviceTemperature(it) ?: RoomTemp(null, false) }
             }
-            saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), floors))
+            saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), rooms))
             renderAll(ctx)
         }
 
@@ -216,17 +205,22 @@ class RoomTempsWidget : AppWidgetProvider() {
                     "нет данных"
                 },
             )
+            val rooms = snapshot?.rooms.orEmpty()
             val loaded = snapshot != null
-            bindFloor(
-                ctx, rv, loaded,
-                snapshot?.floors?.firstOrNull { it.id == "floor1" }?.rooms,
-                F1_ROWS, F1_NAMES, F1_TEMPS, R.id.f1_empty,
-            )
-            bindFloor(
-                ctx, rv, loaded,
-                snapshot?.floors?.firstOrNull { it.id == "floor2" }?.rooms,
-                F2_ROWS, F2_NAMES, F2_TEMPS, R.id.f2_empty,
-            )
+            if (rooms.isEmpty()) {
+                rv.setViewVisibility(R.id.widget_body, View.GONE)
+                rv.setViewVisibility(R.id.widget_empty, View.VISIBLE)
+                rv.setTextViewText(
+                    R.id.widget_empty,
+                    if (loaded) ctx.getString(R.string.widget_no_sensors) else "загрузка…",
+                )
+            } else {
+                rv.setViewVisibility(R.id.widget_body, View.VISIBLE)
+                rv.setViewVisibility(R.id.widget_empty, View.GONE)
+                val (left, right) = splitWidgetColumns(rooms)
+                bindColumn(ctx, rv, left, LEFT_ROWS, LEFT_NAMES, LEFT_TEMPS)
+                bindColumn(ctx, rv, right, RIGHT_ROWS, RIGHT_NAMES, RIGHT_TEMPS)
+            }
             val map = mapIntent(ctx)
             rv.setOnClickPendingIntent(R.id.widget_root, map)
             rv.setOnClickPendingIntent(R.id.widget_title, map)
@@ -234,28 +228,17 @@ class RoomTempsWidget : AppWidgetProvider() {
             return rv
         }
 
-        private fun bindFloor(
+        private fun bindColumn(
             ctx: Context,
             rv: RemoteViews,
-            loaded: Boolean,
-            rooms: List<WidgetRoom>?,
+            rooms: List<WidgetRoom>,
             rows: IntArray,
             names: IntArray,
             temps: IntArray,
-            emptyId: Int,
         ) {
-            val list = rooms.orEmpty()
-            rv.setViewVisibility(emptyId, if (list.isEmpty()) View.VISIBLE else View.GONE)
-            if (list.isEmpty()) {
-                rv.setTextViewText(
-                    emptyId,
-                    if (loaded) ctx.getString(R.string.widget_no_sensors) else "загрузка…",
-                )
-            }
             val subColor = ContextCompat.getColor(ctx, R.color.widget_text_sub)
-            val chipTextColor = ContextCompat.getColor(ctx, R.color.widget_chip_text)
             for (i in rows.indices) {
-                val room = list.getOrNull(i)
+                val room = rooms.getOrNull(i)
                 val rowId = rows[i]
                 if (room == null) {
                     rv.setViewVisibility(rowId, View.GONE)
@@ -264,24 +247,25 @@ class RoomTempsWidget : AppWidgetProvider() {
                 rv.setViewVisibility(rowId, View.VISIBLE)
                 rv.setTextViewText(names[i], room.name)
                 val value = room.value
+                val tempText: String
+                val tempColor: Int
                 when {
                     value != null && !room.stale -> {
-                        rv.setTextViewText(temps[i], formatTemp(value))
-                        rv.setTextColor(temps[i], chipTextColor)
-                        rv.setInt(temps[i], "setBackgroundResource", chipRes(value))
+                        tempText = formatTemp(value)
+                        tempColor = tempTextColor(ctx, value)
                     }
                     value != null -> {
-                        // Датчик не в сети или выключен — показываем серым, без цветной плашки
-                        rv.setTextViewText(temps[i], formatTemp(value))
-                        rv.setTextColor(temps[i], subColor)
-                        rv.setInt(temps[i], "setBackgroundResource", R.drawable.widget_chip_none)
+                        // Датчик не в сети или выключен — показываем серым
+                        tempText = formatTemp(value)
+                        tempColor = subColor
                     }
                     else -> {
-                        rv.setTextViewText(temps[i], "—")
-                        rv.setTextColor(temps[i], subColor)
-                        rv.setInt(temps[i], "setBackgroundResource", R.drawable.widget_chip_none)
+                        tempText = "—"
+                        tempColor = subColor
                     }
                 }
+                rv.setTextViewText(temps[i], tempText)
+                rv.setTextColor(temps[i], tempColor)
                 rv.setOnClickPendingIntent(rowId, roomIntent(ctx, room.id))
             }
         }
@@ -289,13 +273,39 @@ class RoomTempsWidget : AppWidgetProvider() {
         private fun formatTemp(value: Double): String =
             String.format(Locale("ru"), "%.1f°", value)
 
-        /** Ближайшая точка шкалы температур с «Карты» (14°/18°/21°/23.5°/26°). */
-        private fun chipRes(value: Double): Int = when {
-            value < 16.0 -> R.drawable.widget_chip_cold
-            value < 19.5 -> R.drawable.widget_chip_cool
-            value < 22.25 -> R.drawable.widget_chip_comfort
-            value < 24.75 -> R.drawable.widget_chip_warm
-            else -> R.drawable.widget_chip_hot
+        // Цвет текста температуры: та же логика холодно → комфорт → жарко, но насыщеннее,
+        // чтобы читалось на светлой подложке. Для тёмной темы — светлее.
+        private val LIGHT_TEMP_STOPS = listOf(
+            14.0 to Color.rgb(0x3F, 0x6F, 0xD8), // синий
+            18.0 to Color.rgb(0x2C, 0x94, 0xA8), // бирюзовый
+            21.0 to Color.rgb(0x2E, 0x9A, 0x57), // зелёный
+            23.5 to Color.rgb(0xD6, 0x8A, 0x00), // янтарный
+            26.0 to Color.rgb(0xD9, 0x4B, 0x38), // коралловый
+        )
+        private val NIGHT_TEMP_STOPS = listOf(
+            14.0 to Color.rgb(0x7F, 0xA7, 0xFF),
+            18.0 to Color.rgb(0x55, 0xC6, 0xDC),
+            21.0 to Color.rgb(0x5F, 0xD0, 0x8D),
+            23.5 to Color.rgb(0xF0, 0xB4, 0x4C),
+            26.0 to Color.rgb(0xF4, 0x7C, 0x68),
+        )
+
+        private fun tempTextColor(ctx: Context, value: Double): Int {
+            val night = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            val stops = if (night) NIGHT_TEMP_STOPS else LIGHT_TEMP_STOPS
+            val v = value.coerceIn(stops.first().first, stops.last().first)
+            var i = 0
+            while (i < stops.size - 2 && v >= stops[i + 1].first) i++
+            val (t0, c0) = stops[i]
+            val (t1, c1) = stops[i + 1]
+            val f = ((v - t0) / (t1 - t0)).toFloat().coerceIn(0f, 1f)
+            fun channel(a: Int, b: Int, shift: Int): Int {
+                val x = (a shr shift) and 0xFF
+                val y = (b shr shift) and 0xFF
+                return (x + (y - x) * f).roundToInt().coerceIn(0, 255)
+            }
+            return Color.rgb(channel(c0, c1, 16), channel(c0, c1, 8), channel(c0, c1, 0))
         }
 
         private fun roomIntent(ctx: Context, roomId: String): PendingIntent {
@@ -325,23 +335,23 @@ class RoomTempsWidget : AppWidgetProvider() {
             )
         }
 
-        private val F1_ROWS = intArrayOf(
-            R.id.f1_row1, R.id.f1_row2, R.id.f1_row3, R.id.f1_row4, R.id.f1_row5, R.id.f1_row6,
+        private val LEFT_ROWS = intArrayOf(
+            R.id.left_row1, R.id.left_row2, R.id.left_row3, R.id.left_row4, R.id.left_row5, R.id.left_row6,
         )
-        private val F1_NAMES = intArrayOf(
-            R.id.f1_name1, R.id.f1_name2, R.id.f1_name3, R.id.f1_name4, R.id.f1_name5, R.id.f1_name6,
+        private val LEFT_NAMES = intArrayOf(
+            R.id.left_name1, R.id.left_name2, R.id.left_name3, R.id.left_name4, R.id.left_name5, R.id.left_name6,
         )
-        private val F1_TEMPS = intArrayOf(
-            R.id.f1_temp1, R.id.f1_temp2, R.id.f1_temp3, R.id.f1_temp4, R.id.f1_temp5, R.id.f1_temp6,
+        private val LEFT_TEMPS = intArrayOf(
+            R.id.left_temp1, R.id.left_temp2, R.id.left_temp3, R.id.left_temp4, R.id.left_temp5, R.id.left_temp6,
         )
-        private val F2_ROWS = intArrayOf(
-            R.id.f2_row1, R.id.f2_row2, R.id.f2_row3, R.id.f2_row4, R.id.f2_row5, R.id.f2_row6,
+        private val RIGHT_ROWS = intArrayOf(
+            R.id.right_row1, R.id.right_row2, R.id.right_row3, R.id.right_row4, R.id.right_row5, R.id.right_row6,
         )
-        private val F2_NAMES = intArrayOf(
-            R.id.f2_name1, R.id.f2_name2, R.id.f2_name3, R.id.f2_name4, R.id.f2_name5, R.id.f2_name6,
+        private val RIGHT_NAMES = intArrayOf(
+            R.id.right_name1, R.id.right_name2, R.id.right_name3, R.id.right_name4, R.id.right_name5, R.id.right_name6,
         )
-        private val F2_TEMPS = intArrayOf(
-            R.id.f2_temp1, R.id.f2_temp2, R.id.f2_temp3, R.id.f2_temp4, R.id.f2_temp5, R.id.f2_temp6,
+        private val RIGHT_TEMPS = intArrayOf(
+            R.id.right_temp1, R.id.right_temp2, R.id.right_temp3, R.id.right_temp4, R.id.right_temp5, R.id.right_temp6,
         )
     }
 }
