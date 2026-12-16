@@ -3,8 +3,8 @@
     <style name="WidgetRoomRow">
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">5dp</item>
-        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">2dp</item>
         <item name="android:background">@drawable/widget_row_bg</item>
     </style>
 
@@ -16,19 +16,25 @@
     </style>
 
     <style name="WidgetRoomTemp">
-        <item name="android:minWidth">36dp</item>
+        <item name="android:minWidth">32dp</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">10sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/widget_pill_text</item>
         <item name="android:maxLines">1</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingTop">1dp</item>
+        <item name="android:paddingBottom">1dp</item>
         <item name="android:background">@drawable/widget_pill_none</item>
     </style>
 
     <style name="WidgetRoomIcon">
         <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <style name="WidgetTempBar">
+        <item name="android:scaleType">fitXY</item>
     </style>
 
     <style name="WidgetEmpty">

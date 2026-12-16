@@ -91,9 +91,9 @@
                 <ImageView
                     android:id="@+id/left_icon1"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -105,25 +105,21 @@
                     android:layout_weight="1"
                     android:text="Гостиная" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/left_bar1"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/left_temp1"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -137,9 +133,9 @@
                 <ImageView
                     android:id="@+id/left_icon2"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -151,25 +147,21 @@
                     android:layout_weight="1"
                     android:text="Спальня" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/left_bar2"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/left_temp2"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -183,9 +175,9 @@
                 <ImageView
                     android:id="@+id/left_icon3"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -197,25 +189,21 @@
                     android:layout_weight="1"
                     android:text="Спальня2" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/left_bar3"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/left_temp3"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -229,9 +217,9 @@
                 <ImageView
                     android:id="@+id/left_icon4"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -243,25 +231,21 @@
                     android:layout_weight="1"
                     android:text="Кухня" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/left_bar4"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/left_temp4"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -275,9 +259,9 @@
                 <ImageView
                     android:id="@+id/left_icon5"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -289,32 +273,28 @@
                     android:layout_weight="1"
                     android:text="Ванная" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/left_bar5"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/left_temp5"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
         </LinearLayout>
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
             <LinearLayout
@@ -328,9 +308,9 @@
                 <ImageView
                     android:id="@+id/right_icon1"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -342,25 +322,21 @@
                     android:layout_weight="1"
                     android:text="Коридор" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/right_bar1"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/right_temp1"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -374,9 +350,9 @@
                 <ImageView
                     android:id="@+id/right_icon2"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -388,25 +364,21 @@
                     android:layout_weight="1"
                     android:text="Федина" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/right_bar2"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/right_temp2"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -420,9 +392,9 @@
                 <ImageView
                     android:id="@+id/right_icon3"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -434,25 +406,21 @@
                     android:layout_weight="1"
                     android:text="Танина" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/right_bar3"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/right_temp3"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -466,9 +434,9 @@
                 <ImageView
                     android:id="@+id/right_icon4"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -480,25 +448,21 @@
                     android:layout_weight="1"
                     android:text="Колина" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/right_bar4"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/right_temp4"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
             <LinearLayout
@@ -512,9 +476,9 @@
                 <ImageView
                     android:id="@+id/right_icon5"
                     style="@style/WidgetRoomIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginEnd="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/widget_ic_room" />
 
@@ -526,25 +490,21 @@
                     android:layout_weight="1"
                     android:text="Летняя кухня" />
 
-                <ProgressBar
+                <ImageView
                     android:id="@+id/right_bar5"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="26dp"
+                    style="@style/WidgetTempBar"
+                    android:layout_width="24dp"
                     android:layout_height="12dp"
                     android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:indeterminate="false"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressDrawable="@drawable/widget_temp_bar" />
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_bar_empty" />
 
                 <TextView
                     android:id="@+id/right_temp5"
                     style="@style/WidgetRoomTemp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginBottom="1dp"
+                    android:layout_height="wrap_content"
                     android:text="—" />
             </LinearLayout>
         </LinearLayout>
