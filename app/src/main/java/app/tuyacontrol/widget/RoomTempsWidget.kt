@@ -112,14 +112,37 @@ internal fun roomIconRes(icon: RoomIcon): Int = when (icon) {
 }
 
 /**
- * Положение движка на полоске: доля от 0° до уставки в процентах (1..100).
- * Нет уставки или нет текущего показания — 0 (движок не рисуется, только дорожка).
+ * Уставка для полоски виджета: только у настоящих термостатов/обогревателей
+ * (temp_set, set_temp, пороги нагрева). Датчикам температуры уставка не положена —
+ * их пороги тревоги (maxtemp_set и т.п.) не должны включать движок.
  */
-internal fun widgetBarProgress(value: Double?, setpoint: Double?): Int {
-    val sp = setpoint?.takeIf { it.isFinite() && it > 0.0 } ?: return 0
-    val v = value ?: return 0
-    return ((v / sp) * 100.0).roundToInt().coerceIn(0, 100).coerceAtLeast(1)
+internal fun widgetSetpoint(device: DeviceUi): Double? {
+    if (device.isSensor) return null
+    val code = when {
+        "temp_set" in device.status || "temp_set" in device.spec -> "temp_set"
+        "set_temp" in device.status || "set_temp" in device.spec -> "set_temp"
+        "heating_temp_stop" in device.status && "heating_temp_start" in device.status -> "heating_temp_stop"
+        else -> return null
+    }
+    val raw = device.status[code] as? Number
+        ?: device.status[code]?.toString()?.toDoubleOrNull()
+        ?: return null
+    val scale = device.spec[code]?.scale ?: 0
+    return raw.toDouble() / Math.pow(10.0, scale.toDouble())
 }
+
+/**
+ * Ступень полоски 0..20 (0°..уставка), -1 — движок не показывать (нет уставки или показания).
+ * Кружок нарисован внутри готовых drawable-ступеней и всегда виден целиком,
+ * в том числе у левого и правого края.
+ */
+internal fun widgetBarLevel(value: Double?, setpoint: Double?): Int {
+    val sp = setpoint?.takeIf { it.isFinite() && it > 0.0 } ?: return -1
+    val v = value ?: return -1
+    return ((v / sp).coerceIn(0.0, 1.0) * BAR_STEPS).roundToInt().coerceIn(0, BAR_STEPS)
+}
+
+internal const val BAR_STEPS = 20
 
 private const val PREFS = "room_temps_widget"
 private const val KEY_SNAPSHOT = "snapshot"
@@ -223,7 +246,7 @@ class RoomTempsWidget : AppWidgetProvider() {
             val byId = devices.associateBy { it.id }
             val rooms = buildWidgetRooms(HousePlan.load(ctx), RoomStore(ctx).load()) { deviceId ->
                 byId[deviceId]?.let { d ->
-                    WidgetReading(deviceTemperature(d), d.setpointCurrent)
+                    WidgetReading(deviceTemperature(d), widgetSetpoint(d))
                 }
             }
             saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), rooms))
@@ -323,8 +346,9 @@ class RoomTempsWidget : AppWidgetProvider() {
                 rv.setInt(temps[i], "setBackgroundResource", pillRes)
 
                 // Полоска: шкала от 0° до уставки, движок — на текущей температуре.
-                // Нет уставки (или нет показания) — progress 0: видна только пустая дорожка без движка.
-                rv.setProgressBar(bars[i], 100, widgetBarProgress(value, room.setpoint), false)
+                // Нет уставки (или нет показания) — готовая пустая дорожка без движка.
+                val level = widgetBarLevel(value, room.setpoint)
+                rv.setImageViewResource(bars[i], BAR_RES[level + 1])
                 rv.setOnClickPendingIntent(rowId, roomIntent(ctx, room.id))
             }
         }
@@ -366,6 +390,17 @@ class RoomTempsWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
         }
+
+        // Индекс = уровень + 1: -1 (нет движка) -> widget_bar_empty, 0..20 -> позиция кружка
+        private val BAR_RES = intArrayOf(
+            R.drawable.widget_bar_empty,
+            R.drawable.widget_bar_00, R.drawable.widget_bar_01, R.drawable.widget_bar_02, R.drawable.widget_bar_03,
+            R.drawable.widget_bar_04, R.drawable.widget_bar_05, R.drawable.widget_bar_06, R.drawable.widget_bar_07,
+            R.drawable.widget_bar_08, R.drawable.widget_bar_09, R.drawable.widget_bar_10, R.drawable.widget_bar_11,
+            R.drawable.widget_bar_12, R.drawable.widget_bar_13, R.drawable.widget_bar_14, R.drawable.widget_bar_15,
+            R.drawable.widget_bar_16, R.drawable.widget_bar_17, R.drawable.widget_bar_18, R.drawable.widget_bar_19,
+            R.drawable.widget_bar_20,
+        )
 
         private val LEFT_ROWS = intArrayOf(
             R.id.left_row1, R.id.left_row2, R.id.left_row3, R.id.left_row4, R.id.left_row5,

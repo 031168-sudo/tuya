@@ -1,5 +1,7 @@
 package app.tuyacontrol.widget
 
+import app.tuyacontrol.DeviceUi
+import app.tuyacontrol.cloud.DpSpec
 import app.tuyacontrol.data.MmRect
 import app.tuyacontrol.data.PlanFloor
 import app.tuyacontrol.data.PlanRoom
@@ -68,13 +70,54 @@ class RoomTempsWidgetTest {
     }
 
     @Test
-    fun barProgressFromZeroToSetpoint() {
-        assertEquals(0, widgetBarProgress(22.0, null)) // нет уставки — движка нет
-        assertEquals(0, widgetBarProgress(null, 25.0)) // нет показания — движка нет
-        assertEquals(0, widgetBarProgress(22.0, 0.0)) // некорректная уставка
-        assertEquals(60, widgetBarProgress(15.0, 25.0))
-        assertEquals(100, widgetBarProgress(30.0, 25.0)) // выше уставки — край
-        assertEquals(1, widgetBarProgress(0.0, 25.0)) // 0° — у левого края, но виден
+    fun barOnlyForSetpoint() {
+        assertEquals(-1, widgetBarLevel(22.0, null)) // нет уставки — движка нет
+        assertEquals(-1, widgetBarLevel(null, 25.0)) // нет показания — движка нет
+        assertEquals(-1, widgetBarLevel(22.0, 0.0)) // некорректная уставка
+        assertEquals(12, widgetBarLevel(15.0, 25.0))
+        assertEquals(20, widgetBarLevel(30.0, 25.0)) // выше уставки — правый край
+        assertEquals(0, widgetBarLevel(0.0, 25.0)) // 0° — левый край, кружок целиком
+    }
+
+    @Test
+    fun setpointOnlyForThermostats() {
+        val sensor = DeviceUi(
+            id = "sensor-1",
+            name = "Датчик",
+            online = true,
+            productName = "Temperature and Humidity",
+            category = "wsdcg",
+            status = mapOf("va_temperature" to 32, "maxtemp_set" to 250, "mintemp_set" to 50),
+            spec = mapOf(
+                "va_temperature" to DpSpec("va_temperature", "Integer", scale = 1),
+                "maxtemp_set" to DpSpec("maxtemp_set", "Integer", writable = true),
+                "mintemp_set" to DpSpec("mintemp_set", "Integer", writable = true),
+            ),
+        )
+        assertNull(widgetSetpoint(sensor))
+        // Даже без признака датчика порог тревоги maxtemp_set не должен считаться уставкой
+        assertNull(widgetSetpoint(sensor.copy(category = "zigbee", productName = "TS0201", name = "Датчик 2")))
+
+        val thermostat = DeviceUi(
+            id = "thermo-1",
+            name = "Обогреватель",
+            online = true,
+            productName = "TC02W-Thermostat",
+            category = "wk",
+            status = mapOf("real_temp" to 32, "set_temp" to 250),
+            spec = mapOf(
+                "real_temp" to DpSpec("real_temp", "Integer", scale = 1),
+                "set_temp" to DpSpec("set_temp", "Integer", scale = 1, writable = true),
+            ),
+        )
+        assertEquals(25.0, widgetSetpoint(thermostat)!!, 1e-9)
+
+        val tuyaThermostat = thermostat.copy(
+            productName = "Thermostat",
+            status = mapOf("temp_current" to 200, "temp_set" to 230),
+            spec = mapOf("temp_set" to DpSpec("temp_set", "Integer", scale = 1, writable = true)),
+        )
+        assertEquals(23.0, widgetSetpoint(tuyaThermostat)!!, 1e-9)
     }
 
     @Test

@@ -171,7 +171,7 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
 
     val newRooms = buildWidgetRooms(floors, settings) { devId ->
         if (devId in attempted) {
-            fresh[devId]?.let { d -> WidgetReading(deviceTemperature(d), d.setpointCurrent) }
+            fresh[devId]?.let { d -> WidgetReading(deviceTemperature(d), widgetSetpoint(d)) }
         } else {
             oldByDevice[devId]
         }
