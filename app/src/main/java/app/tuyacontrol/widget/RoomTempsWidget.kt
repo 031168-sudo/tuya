@@ -48,11 +48,11 @@ internal data class WidgetSnapshot(
     val rooms: List<WidgetRoom>,
 )
 
-/** Максимум строк в каждой колонке (12 комнат в двух колонках). */
-internal const val MAX_COLUMN_ROWS = 6
+/** Максимум строк вертикального списка комнат. */
+internal const val MAX_ROOM_ROWS = 10
 
 /**
- * Плоский список комнат всех этажей (включая Летнюю кухню) в порядке плана:
+ * Вертикальный список комнат всех этажей (включая Летнюю кухню) в порядке плана:
  * только комнаты с назначенным датчиком температуры и с названием из настроек комнаты.
  */
 internal fun buildWidgetRooms(
@@ -71,13 +71,6 @@ internal fun buildWidgetRooms(
             stale = temp?.stale ?: false,
         )
     }
-}
-
-/** Две колонки: левая чуть больше или равна правой, не больше 6 строк в каждой. */
-internal fun splitWidgetColumns(rooms: List<WidgetRoom>): Pair<List<WidgetRoom>, List<WidgetRoom>> {
-    val shown = rooms.take(MAX_COLUMN_ROWS * 2)
-    val left = ((shown.size + 1) / 2).coerceAtMost(MAX_COLUMN_ROWS)
-    return shown.take(left) to shown.drop(left)
 }
 
 private const val PREFS = "room_temps_widget"
@@ -205,7 +198,7 @@ class RoomTempsWidget : AppWidgetProvider() {
                     "нет данных"
                 },
             )
-            val rooms = snapshot?.rooms.orEmpty()
+            val rooms = snapshot?.rooms.orEmpty().take(MAX_ROOM_ROWS)
             val loaded = snapshot != null
             if (rooms.isEmpty()) {
                 rv.setViewVisibility(R.id.widget_body, View.GONE)
@@ -217,9 +210,7 @@ class RoomTempsWidget : AppWidgetProvider() {
             } else {
                 rv.setViewVisibility(R.id.widget_body, View.VISIBLE)
                 rv.setViewVisibility(R.id.widget_empty, View.GONE)
-                val (left, right) = splitWidgetColumns(rooms)
-                bindColumn(ctx, rv, left, LEFT_ROWS, LEFT_NAMES, LEFT_TEMPS)
-                bindColumn(ctx, rv, right, RIGHT_ROWS, RIGHT_NAMES, RIGHT_TEMPS)
+                bindRooms(ctx, rv, rooms)
             }
             val map = mapIntent(ctx)
             rv.setOnClickPendingIntent(R.id.widget_root, map)
@@ -228,24 +219,17 @@ class RoomTempsWidget : AppWidgetProvider() {
             return rv
         }
 
-        private fun bindColumn(
-            ctx: Context,
-            rv: RemoteViews,
-            rooms: List<WidgetRoom>,
-            rows: IntArray,
-            names: IntArray,
-            temps: IntArray,
-        ) {
+        private fun bindRooms(ctx: Context, rv: RemoteViews, rooms: List<WidgetRoom>) {
             val subColor = ContextCompat.getColor(ctx, R.color.widget_text_sub)
-            for (i in rows.indices) {
+            for (i in ROWS.indices) {
                 val room = rooms.getOrNull(i)
-                val rowId = rows[i]
+                val rowId = ROWS[i]
                 if (room == null) {
                     rv.setViewVisibility(rowId, View.GONE)
                     continue
                 }
                 rv.setViewVisibility(rowId, View.VISIBLE)
-                rv.setTextViewText(names[i], room.name)
+                rv.setTextViewText(NAMES[i], room.name)
                 val value = room.value
                 val tempText: String
                 val tempColor: Int
@@ -264,8 +248,8 @@ class RoomTempsWidget : AppWidgetProvider() {
                         tempColor = subColor
                     }
                 }
-                rv.setTextViewText(temps[i], tempText)
-                rv.setTextColor(temps[i], tempColor)
+                rv.setTextViewText(TEMPS[i], tempText)
+                rv.setTextColor(TEMPS[i], tempColor)
                 rv.setOnClickPendingIntent(rowId, roomIntent(ctx, room.id))
             }
         }
@@ -335,23 +319,17 @@ class RoomTempsWidget : AppWidgetProvider() {
             )
         }
 
-        private val LEFT_ROWS = intArrayOf(
-            R.id.left_row1, R.id.left_row2, R.id.left_row3, R.id.left_row4, R.id.left_row5, R.id.left_row6,
+        private val ROWS = intArrayOf(
+            R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5,
+            R.id.row6, R.id.row7, R.id.row8, R.id.row9, R.id.row10,
         )
-        private val LEFT_NAMES = intArrayOf(
-            R.id.left_name1, R.id.left_name2, R.id.left_name3, R.id.left_name4, R.id.left_name5, R.id.left_name6,
+        private val NAMES = intArrayOf(
+            R.id.name1, R.id.name2, R.id.name3, R.id.name4, R.id.name5,
+            R.id.name6, R.id.name7, R.id.name8, R.id.name9, R.id.name10,
         )
-        private val LEFT_TEMPS = intArrayOf(
-            R.id.left_temp1, R.id.left_temp2, R.id.left_temp3, R.id.left_temp4, R.id.left_temp5, R.id.left_temp6,
-        )
-        private val RIGHT_ROWS = intArrayOf(
-            R.id.right_row1, R.id.right_row2, R.id.right_row3, R.id.right_row4, R.id.right_row5, R.id.right_row6,
-        )
-        private val RIGHT_NAMES = intArrayOf(
-            R.id.right_name1, R.id.right_name2, R.id.right_name3, R.id.right_name4, R.id.right_name5, R.id.right_name6,
-        )
-        private val RIGHT_TEMPS = intArrayOf(
-            R.id.right_temp1, R.id.right_temp2, R.id.right_temp3, R.id.right_temp4, R.id.right_temp5, R.id.right_temp6,
+        private val TEMPS = intArrayOf(
+            R.id.temp1, R.id.temp2, R.id.temp3, R.id.temp4, R.id.temp5,
+            R.id.temp6, R.id.temp7, R.id.temp8, R.id.temp9, R.id.temp10,
         )
     }
 }
