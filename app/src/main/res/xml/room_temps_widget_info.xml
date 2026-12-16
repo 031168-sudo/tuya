@@ -3,10 +3,10 @@
     android:description="@string/widget_room_temps_desc"
     android:initialLayout="@layout/widget_room_temps"
     android:minWidth="250dp"
-    android:minHeight="180dp"
+    android:minHeight="250dp"
     android:previewLayout="@layout/widget_room_temps"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
-    android:targetCellHeight="3"
+    android:targetCellHeight="4"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />
