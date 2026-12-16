@@ -40,7 +40,7 @@ class RoomTempsWorker(context: Context, params: WorkerParameters) : CoroutineWor
 }
 
 /**
- * Запрашивает свежие показания только датчиков, привязанных к комнатам 1-го и 2-го этажа.
+ * Запрашивает свежие показания только датчиков, привязанных к комнатам (все этажи, включая Летнюю кухню).
  * Если источник недоступен — для его комнат остаются прежние значения, время обновления не меняется.
  */
 internal suspend fun refreshRoomTemps(context: Context): Boolean {
@@ -48,21 +48,19 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
     val settings = RoomStore(ctx).load()
     val floors = HousePlan.load(ctx)
     val roomDevices = floors
-        .filter { it.id == "floor1" || it.id == "floor2" }
-        .ifEmpty { floors.take(2) }
         .flatMap { it.rooms }
         .mapNotNull { r -> settings[r.id]?.deviceId }
         .distinct()
 
     if (roomDevices.isEmpty()) {
-        saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), buildWidgetFloors(floors, settings) { null }))
+        saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), buildWidgetRooms(floors, settings) { null }))
         RoomTempsWidget.renderAll(ctx)
         return true
     }
 
     val prefs = CategoryStore(ctx).devicePrefs()
     val old = loadWidgetSnapshot(ctx)
-    val oldRooms = old?.floors?.flatMap { it.rooms }?.associateBy { it.id }.orEmpty()
+    val oldRooms = old?.rooms?.associateBy { it.id }.orEmpty()
     val oldByDevice = LinkedHashMap<String, RoomTemp>()
     for ((roomId, setting) in settings) {
         val dev = setting.deviceId ?: continue
@@ -171,14 +169,14 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
 
     if (attempted.isEmpty()) return false
 
-    val newFloors = buildWidgetFloors(floors, settings) { devId ->
+    val newRooms = buildWidgetRooms(floors, settings) { devId ->
         if (devId in attempted) {
             fresh[devId]?.let { deviceTemperature(it) } ?: RoomTemp(null, false)
         } else {
             oldByDevice[devId] ?: RoomTemp(null, false)
         }
     }
-    saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), newFloors))
+    saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), newRooms))
     RoomTempsWidget.renderAll(ctx)
     return true
 }
