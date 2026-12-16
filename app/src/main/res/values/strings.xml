@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Мой дом</string>
+    <string name="widget_room_temps_name">Температура в доме</string>
+    <string name="widget_room_temps_desc">Температура комнат 1-го и 2-го этажа</string>
+    <string name="widget_room_temps_title">Температура в доме</string>
+    <string name="widget_no_sensors">нет датчиков</string>
 </resources>
