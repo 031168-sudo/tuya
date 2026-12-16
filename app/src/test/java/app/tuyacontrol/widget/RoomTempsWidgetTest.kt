@@ -78,6 +78,20 @@ class RoomTempsWidgetTest {
     }
 
     @Test
+    fun roomIconsMatchNames() {
+        assertEquals(RoomIcon.LIVING, roomIcon("Гостиная"))
+        assertEquals(RoomIcon.BED, roomIcon("Спальня"))
+        assertEquals(RoomIcon.BED, roomIcon("Спальня2"))
+        assertEquals(RoomIcon.KITCHEN, roomIcon("Кухня"))
+        assertEquals(RoomIcon.BATH, roomIcon("Ванная"))
+        assertEquals(RoomIcon.DOOR, roomIcon("Коридор"))
+        assertEquals(RoomIcon.SUMMER, roomIcon("Летняя кухня"))
+        assertEquals(RoomIcon.ROOM, roomIcon("Федина"))
+        assertEquals(RoomIcon.ROOM, roomIcon("Танина"))
+        assertEquals(RoomIcon.ROOM, roomIcon("Колина"))
+    }
+
+    @Test
     fun roomsWithoutSensorAreSkippedEntirely() {
         val result = buildWidgetRooms(floors, emptyMap()) { WidgetReading(RoomTemp(21.0, false), null) }
         assertTrue(result.isEmpty())
