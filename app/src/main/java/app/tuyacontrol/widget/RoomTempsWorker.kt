@@ -61,11 +61,11 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
     val prefs = CategoryStore(ctx).devicePrefs()
     val old = loadWidgetSnapshot(ctx)
     val oldRooms = old?.rooms?.associateBy { it.id }.orEmpty()
-    val oldByDevice = LinkedHashMap<String, RoomTemp>()
+    val oldByDevice = LinkedHashMap<String, WidgetReading>()
     for ((roomId, setting) in settings) {
         val dev = setting.deviceId ?: continue
         val oldRoom = oldRooms[roomId] ?: continue
-        oldByDevice[dev] = RoomTemp(oldRoom.value, oldRoom.stale)
+        oldByDevice[dev] = WidgetReading(RoomTemp(oldRoom.value, oldRoom.stale), oldRoom.setpoint)
     }
 
     val attempted = mutableSetOf<String>()
@@ -171,9 +171,9 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
 
     val newRooms = buildWidgetRooms(floors, settings) { devId ->
         if (devId in attempted) {
-            fresh[devId]?.let { deviceTemperature(it) } ?: RoomTemp(null, false)
+            fresh[devId]?.let { d -> WidgetReading(deviceTemperature(d), d.setpointCurrent) }
         } else {
-            oldByDevice[devId] ?: RoomTemp(null, false)
+            oldByDevice[devId]
         }
     }
     saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), newRooms))
