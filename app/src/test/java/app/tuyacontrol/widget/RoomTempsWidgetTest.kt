@@ -68,4 +68,25 @@ class RoomTempsWidgetTest {
         val result = buildWidgetRooms(floors, emptyMap()) { RoomTemp(21.0, false) }
         assertTrue(result.isEmpty())
     }
+
+    private fun rooms(n: Int) =
+        (1..n).map { WidgetRoom("r$it", "Комната $it", null, false) }
+
+    @Test
+    fun columnsAreBalancedFivePerColumn() {
+        splitWidgetColumns(rooms(10)).let {
+            assertEquals(5, it.first.size)
+            assertEquals(5, it.second.size)
+            assertEquals("r1", it.first.first().id)
+            assertEquals("r6", it.second.first().id)
+        }
+        splitWidgetColumns(rooms(9)).let {
+            assertEquals(5, it.first.size)
+            assertEquals(4, it.second.size)
+        }
+        splitWidgetColumns(rooms(1)).let {
+            assertEquals(1, it.first.size)
+            assertEquals(0, it.second.size)
+        }
+    }
 }
