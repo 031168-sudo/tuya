@@ -75,13 +75,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="horizontal">
-
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical">
-
             <LinearLayout
                 android:id="@+id/left_row1"
                 style="@style/WidgetRoomRow"
@@ -89,6 +87,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/left_icon1"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/left_name1"
@@ -101,10 +108,10 @@
                 <ProgressBar
                     android:id="@+id/left_bar1"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -119,7 +126,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/left_row2"
                 style="@style/WidgetRoomRow"
@@ -127,6 +133,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/left_icon2"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/left_name2"
@@ -139,10 +154,10 @@
                 <ProgressBar
                     android:id="@+id/left_bar2"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -157,7 +172,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/left_row3"
                 style="@style/WidgetRoomRow"
@@ -165,6 +179,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/left_icon3"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/left_name3"
@@ -177,10 +200,10 @@
                 <ProgressBar
                     android:id="@+id/left_bar3"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -195,7 +218,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/left_row4"
                 style="@style/WidgetRoomRow"
@@ -203,6 +225,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/left_icon4"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/left_name4"
@@ -215,10 +246,10 @@
                 <ProgressBar
                     android:id="@+id/left_bar4"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -233,7 +264,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/left_row5"
                 style="@style/WidgetRoomRow"
@@ -241,6 +271,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/left_icon5"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/left_name5"
@@ -253,10 +292,10 @@
                 <ProgressBar
                     android:id="@+id/left_bar5"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -272,14 +311,12 @@
                     android:text="—" />
             </LinearLayout>
         </LinearLayout>
-
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
-
             <LinearLayout
                 android:id="@+id/right_row1"
                 style="@style/WidgetRoomRow"
@@ -287,6 +324,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/right_icon1"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/right_name1"
@@ -299,10 +345,10 @@
                 <ProgressBar
                     android:id="@+id/right_bar1"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -317,7 +363,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/right_row2"
                 style="@style/WidgetRoomRow"
@@ -325,6 +370,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/right_icon2"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/right_name2"
@@ -337,10 +391,10 @@
                 <ProgressBar
                     android:id="@+id/right_bar2"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -355,7 +409,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/right_row3"
                 style="@style/WidgetRoomRow"
@@ -363,6 +416,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/right_icon3"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/right_name3"
@@ -375,10 +437,10 @@
                 <ProgressBar
                     android:id="@+id/right_bar3"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -393,7 +455,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/right_row4"
                 style="@style/WidgetRoomRow"
@@ -401,6 +462,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/right_icon4"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/right_name4"
@@ -413,10 +483,10 @@
                 <ProgressBar
                     android:id="@+id/right_bar4"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"
@@ -431,7 +501,6 @@
                     android:layout_marginBottom="1dp"
                     android:text="—" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/right_row5"
                 style="@style/WidgetRoomRow"
@@ -439,6 +508,15 @@
                 android:layout_height="0dp"
                 android:layout_marginBottom="1dp"
                 android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/right_icon5"
+                    style="@style/WidgetRoomIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="3dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ic_room" />
 
                 <TextView
                     android:id="@+id/right_name5"
@@ -451,10 +529,10 @@
                 <ProgressBar
                     android:id="@+id/right_bar5"
                     style="@android:style/Widget.ProgressBar.Horizontal"
-                    android:layout_width="30dp"
+                    android:layout_width="26dp"
                     android:layout_height="12dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
                     android:indeterminate="false"
                     android:max="100"
                     android:progress="0"

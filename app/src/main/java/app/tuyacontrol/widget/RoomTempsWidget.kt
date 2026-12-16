@@ -85,6 +85,32 @@ internal fun splitWidgetColumns(rooms: List<WidgetRoom>): Pair<List<WidgetRoom>,
     return shown.take(left) to shown.drop(left)
 }
 
+/** Иконка комнаты по названию: у пользовательских комнат — универсальная «комната». */
+internal enum class RoomIcon { LIVING, BED, KITCHEN, BATH, DOOR, SUMMER, ROOM }
+
+internal fun roomIcon(name: String): RoomIcon {
+    val n = name.lowercase(Locale("ru"))
+    return when {
+        "гостин" in n -> RoomIcon.LIVING
+        "спальн" in n -> RoomIcon.BED
+        "летн" in n -> RoomIcon.SUMMER
+        "кухн" in n -> RoomIcon.KITCHEN
+        "ванн" in n || "сануз" in n || "туалет" in n -> RoomIcon.BATH
+        "коридор" in n || "прихож" in n || "тамбур" in n || "холл" in n -> RoomIcon.DOOR
+        else -> RoomIcon.ROOM
+    }
+}
+
+internal fun roomIconRes(icon: RoomIcon): Int = when (icon) {
+    RoomIcon.LIVING -> R.drawable.widget_ic_living
+    RoomIcon.BED -> R.drawable.widget_ic_bed
+    RoomIcon.KITCHEN -> R.drawable.widget_ic_kitchen
+    RoomIcon.BATH -> R.drawable.widget_ic_bath
+    RoomIcon.DOOR -> R.drawable.widget_ic_door
+    RoomIcon.SUMMER -> R.drawable.widget_ic_summer
+    RoomIcon.ROOM -> R.drawable.widget_ic_room
+}
+
 /**
  * Положение движка на полоске: доля от 0° до уставки в процентах (1..100).
  * Нет уставки или нет текущего показания — 0 (движок не рисуется, только дорожка).
@@ -238,8 +264,8 @@ class RoomTempsWidget : AppWidgetProvider() {
                 rv.setViewVisibility(R.id.widget_body, View.VISIBLE)
                 rv.setViewVisibility(R.id.widget_empty, View.GONE)
                 val (left, right) = splitWidgetColumns(rooms)
-                bindColumn(ctx, rv, left, LEFT_ROWS, LEFT_NAMES, LEFT_TEMPS, LEFT_BARS)
-                bindColumn(ctx, rv, right, RIGHT_ROWS, RIGHT_NAMES, RIGHT_TEMPS, RIGHT_BARS)
+                bindColumn(ctx, rv, left, LEFT_ROWS, LEFT_ICONS, LEFT_NAMES, LEFT_TEMPS, LEFT_BARS)
+                bindColumn(ctx, rv, right, RIGHT_ROWS, RIGHT_ICONS, RIGHT_NAMES, RIGHT_TEMPS, RIGHT_BARS)
             }
             val map = mapIntent(ctx)
             rv.setOnClickPendingIntent(R.id.widget_root, map)
@@ -253,6 +279,7 @@ class RoomTempsWidget : AppWidgetProvider() {
             rv: RemoteViews,
             rooms: List<WidgetRoom>,
             rows: IntArray,
+            icons: IntArray,
             names: IntArray,
             temps: IntArray,
             bars: IntArray,
@@ -267,6 +294,7 @@ class RoomTempsWidget : AppWidgetProvider() {
                     continue
                 }
                 rv.setViewVisibility(rowId, View.VISIBLE)
+                rv.setImageViewResource(icons[i], roomIconRes(roomIcon(room.name)))
                 rv.setTextViewText(names[i], room.name)
                 val value = room.value
                 val tempText: String
@@ -342,6 +370,9 @@ class RoomTempsWidget : AppWidgetProvider() {
         private val LEFT_ROWS = intArrayOf(
             R.id.left_row1, R.id.left_row2, R.id.left_row3, R.id.left_row4, R.id.left_row5,
         )
+        private val LEFT_ICONS = intArrayOf(
+            R.id.left_icon1, R.id.left_icon2, R.id.left_icon3, R.id.left_icon4, R.id.left_icon5,
+        )
         private val LEFT_NAMES = intArrayOf(
             R.id.left_name1, R.id.left_name2, R.id.left_name3, R.id.left_name4, R.id.left_name5,
         )
@@ -353,6 +384,9 @@ class RoomTempsWidget : AppWidgetProvider() {
         )
         private val RIGHT_ROWS = intArrayOf(
             R.id.right_row1, R.id.right_row2, R.id.right_row3, R.id.right_row4, R.id.right_row5,
+        )
+        private val RIGHT_ICONS = intArrayOf(
+            R.id.right_icon1, R.id.right_icon2, R.id.right_icon3, R.id.right_icon4, R.id.right_icon5,
         )
         private val RIGHT_NAMES = intArrayOf(
             R.id.right_name1, R.id.right_name2, R.id.right_name3, R.id.right_name4, R.id.right_name5,
