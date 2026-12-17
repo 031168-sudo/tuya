@@ -14,6 +14,8 @@ import app.tuyacontrol.data.CredentialsStore
 import app.tuyacontrol.data.DeviceCache
 import app.tuyacontrol.data.HousePlan
 import app.tuyacontrol.data.RoomStore
+import app.tuyacontrol.data.WeatherNow
+import app.tuyacontrol.heating.HeatingStore
 import app.tuyacontrol.rubetek.RubetekClient
 import app.tuyacontrol.rubetek.RubetekMapper
 import app.tuyacontrol.rubetek.RubetekStore
@@ -51,15 +53,32 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
         .flatMap { it.rooms }
         .mapNotNull { r -> settings[r.id]?.deviceId }
         .distinct()
+    val heating = HeatingStore(ctx).load()
+    val outdoorId = heating.outdoorSensorId?.takeIf { it.isNotBlank() && it != "-" }
+    val neededDevices = (roomDevices + listOfNotNull(outdoorId)).distinct()
+    val old = loadWidgetSnapshot(ctx)
+    val weather = runCatching { WeatherNow(ctx).get(heating.latitude, heating.longitude) }
+        .onFailure { AppLog.e("Виджет: погода не получена", it) }
+        .getOrNull()
+    val weatherCode = weather?.code ?: old?.weatherCode
+    val weatherIsDay = weather?.isDay ?: old?.weatherIsDay ?: true
 
-    if (roomDevices.isEmpty()) {
-        saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), buildWidgetRooms(floors, settings) { null }))
+    if (neededDevices.isEmpty()) {
+        saveWidgetSnapshot(
+            ctx,
+            WidgetSnapshot(
+                updatedAt = System.currentTimeMillis(),
+                rooms = buildWidgetRooms(floors, settings) { null },
+                outdoorTemp = null,
+                weatherCode = weatherCode,
+                weatherIsDay = weatherIsDay,
+            ),
+        )
         RoomTempsWidget.renderAll(ctx)
         return true
     }
 
     val prefs = CategoryStore(ctx).devicePrefs()
-    val old = loadWidgetSnapshot(ctx)
     val oldRooms = old?.rooms?.associateBy { it.id }.orEmpty()
     val oldByDevice = LinkedHashMap<String, WidgetReading>()
     for ((roomId, setting) in settings) {
@@ -72,7 +91,7 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
     val fresh = mutableMapOf<String, DeviceUi>()
 
     // Tuya: один listDevices на всё, чтобы не тратить лимит запросов
-    val tuyaIds = roomDevices.filterNot { RubetekMapper.isRubetek(it) || XiaomiMapper.isXiaomi(it) }
+    val tuyaIds = neededDevices.filterNot { RubetekMapper.isRubetek(it) || XiaomiMapper.isXiaomi(it) }
     if (tuyaIds.isNotEmpty()) {
         val creds = CredentialsStore(ctx).load()
         if (creds != null) {
@@ -132,7 +151,7 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
     }
 
     // Rubetek
-    val rbIds = roomDevices.filter { RubetekMapper.isRubetek(it) }
+    val rbIds = neededDevices.filter { RubetekMapper.isRubetek(it) }
     if (rbIds.isNotEmpty()) {
         val store = RubetekStore(ctx)
         if (store.refreshToken != null) {
@@ -150,7 +169,7 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
     }
 
     // Xiaomi: Wi-Fi, если не вышло — облако Mi Home
-    val miIds = roomDevices.filter { XiaomiMapper.isXiaomi(it) }
+    val miIds = neededDevices.filter { XiaomiMapper.isXiaomi(it) }
     if (miIds.isNotEmpty()) {
         val hub = XiaomiHub(ctx)
         if (hub.connected || hub.store.devices.isNotEmpty()) {
@@ -176,7 +195,23 @@ internal suspend fun refreshRoomTemps(context: Context): Boolean {
             oldByDevice[devId]
         }
     }
-    saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), newRooms))
+    val outdoorTemp = if (outdoorId == null) {
+        null
+    } else if (outdoorId in attempted) {
+        fresh[outdoorId]?.let { d -> deviceTemperature(d)?.value }
+    } else {
+        old?.outdoorTemp
+    }
+    saveWidgetSnapshot(
+        ctx,
+        WidgetSnapshot(
+            updatedAt = System.currentTimeMillis(),
+            rooms = newRooms,
+            outdoorTemp = outdoorTemp,
+            weatherCode = weatherCode,
+            weatherIsDay = weatherIsDay,
+        ),
+    )
     RoomTempsWidget.renderAll(ctx)
     return true
 }

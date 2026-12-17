@@ -135,6 +135,20 @@ class RoomTempsWidgetTest {
     }
 
     @Test
+    fun weatherIconsFromForecast() {
+        assertEquals(WeatherIcon.SUN, weatherIcon(0, isDay = true))
+        assertEquals(WeatherIcon.MOON, weatherIcon(0, isDay = false))
+        assertEquals(WeatherIcon.PARTLY, weatherIcon(2, isDay = true))
+        assertEquals(WeatherIcon.CLOUD, weatherIcon(3, isDay = true))
+        assertEquals(WeatherIcon.FOG, weatherIcon(45, isDay = true))
+        assertEquals(WeatherIcon.RAIN, weatherIcon(61, isDay = true))
+        assertEquals(WeatherIcon.SNOW, weatherIcon(71, isDay = true))
+        assertEquals(WeatherIcon.THUNDER, weatherIcon(95, isDay = true))
+        assertNull(weatherIcon(null, isDay = true))
+        assertNull(weatherIcon(-1, isDay = true))
+    }
+
+    @Test
     fun roomsWithoutSensorAreSkippedEntirely() {
         val result = buildWidgetRooms(floors, emptyMap()) { WidgetReading(RoomTemp(21.0, false), null) }
         assertTrue(result.isEmpty())

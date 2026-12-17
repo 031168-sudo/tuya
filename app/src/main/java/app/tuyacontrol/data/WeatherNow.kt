@@ -27,7 +27,7 @@ class WeatherNow(context: Context) {
         .build()
 
     suspend fun get(lat: Double, lon: Double): Now? = withContext(Dispatchers.IO) {
-        val key = String.format(Locale.US, "%.3f,%.3f", lat, lon)
+        val key = key(lat, lon)
         val saved = cached(key)
         if (saved != null && System.currentTimeMillis() - saved.time < MAX_AGE) return@withContext saved
         try {
@@ -46,6 +46,11 @@ class WeatherNow(context: Context) {
             }
         }
     }
+
+    /** Последняя сохранённая погода (даже если старше 30 минут) — для виджета без запроса в сеть. */
+    fun last(lat: Double, lon: Double): Now? = cached(key(lat, lon))
+
+    private fun key(lat: Double, lon: Double): String = String.format(Locale.US, "%.3f,%.3f", lat, lon)
 
     /** wttr.in: текущая погода, макс/мин на сегодня. */
     private fun wttrNow(lat: Double, lon: Double): Now {
