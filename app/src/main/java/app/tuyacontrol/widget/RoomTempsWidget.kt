@@ -24,6 +24,8 @@ import app.tuyacontrol.data.HousePlan
 import app.tuyacontrol.data.PlanFloor
 import app.tuyacontrol.data.RoomSetting
 import app.tuyacontrol.data.RoomStore
+import app.tuyacontrol.data.WeatherNow
+import app.tuyacontrol.heating.HeatingStore
 import app.tuyacontrol.ui.RoomTemp
 import app.tuyacontrol.ui.deviceTemperature
 import org.json.JSONArray
@@ -50,6 +52,9 @@ internal data class WidgetRoom(
 internal data class WidgetSnapshot(
     val updatedAt: Long,
     val rooms: List<WidgetRoom>,
+    val outdoorTemp: Double? = null,
+    val weatherCode: Int? = null,
+    val weatherIsDay: Boolean = true,
 )
 
 /** Максимум строк в каждой колонке (10 комнат в двух колонках по 5). */
@@ -111,6 +116,34 @@ internal fun roomIconRes(icon: RoomIcon): Int = when (icon) {
     RoomIcon.ROOM -> R.drawable.widget_ic_room
 }
 
+/** Иконка состояния погоды из прогноза (WMO-код WeatherNow). */
+internal enum class WeatherIcon { SUN, MOON, PARTLY, CLOUD, FOG, RAIN, SNOW, THUNDER }
+
+internal fun weatherIcon(code: Int?, isDay: Boolean): WeatherIcon? {
+    if (code == null) return null
+    return when (WeatherNow.kind(code)) {
+        WeatherNow.Kind.CLEAR -> if (isDay) WeatherIcon.SUN else WeatherIcon.MOON
+        WeatherNow.Kind.PARTLY -> WeatherIcon.PARTLY
+        WeatherNow.Kind.CLOUDY -> WeatherIcon.CLOUD
+        WeatherNow.Kind.FOG -> WeatherIcon.FOG
+        WeatherNow.Kind.DRIZZLE, WeatherNow.Kind.RAIN -> WeatherIcon.RAIN
+        WeatherNow.Kind.SNOW -> WeatherIcon.SNOW
+        WeatherNow.Kind.THUNDER -> WeatherIcon.THUNDER
+        WeatherNow.Kind.UNKNOWN -> null
+    }
+}
+
+internal fun weatherIconRes(icon: WeatherIcon): Int = when (icon) {
+    WeatherIcon.SUN -> R.drawable.widget_ic_weather_sun
+    WeatherIcon.MOON -> R.drawable.widget_ic_weather_moon
+    WeatherIcon.PARTLY -> R.drawable.widget_ic_weather_partly
+    WeatherIcon.CLOUD -> R.drawable.widget_ic_weather_cloud
+    WeatherIcon.FOG -> R.drawable.widget_ic_weather_fog
+    WeatherIcon.RAIN -> R.drawable.widget_ic_weather_rain
+    WeatherIcon.SNOW -> R.drawable.widget_ic_weather_snow
+    WeatherIcon.THUNDER -> R.drawable.widget_ic_weather_thunder
+}
+
 /**
  * Уставка для полоски виджета: только у настоящих термостатов/обогревателей
  * (temp_set, set_temp, пороги нагрева). Датчикам температуры уставка не положена —
@@ -166,7 +199,13 @@ internal fun loadWidgetSnapshot(context: Context): WidgetSnapshot? = try {
                     setpoint = (rawSetpoint as? Number)?.toDouble(),
                 )
             }
-            WidgetSnapshot(root.optLong("updatedAt", 0L), rooms)
+            WidgetSnapshot(
+                updatedAt = root.optLong("updatedAt", 0L),
+                rooms = rooms,
+                outdoorTemp = (root.opt("outdoorTemp") as? Number)?.toDouble(),
+                weatherCode = (root.opt("weatherCode") as? Number)?.toInt(),
+                weatherIsDay = root.optBoolean("weatherIsDay", true),
+            )
         }
     }
 } catch (e: Exception) {
@@ -186,7 +225,12 @@ internal fun saveWidgetSnapshot(context: Context, snapshot: WidgetSnapshot) {
                 .put("setpoint", r.setpoint ?: JSONObject.NULL),
         )
     }
-    val root = JSONObject().put("updatedAt", snapshot.updatedAt).put("rooms", arr)
+    val root = JSONObject()
+        .put("updatedAt", snapshot.updatedAt)
+        .put("rooms", arr)
+        .put("outdoorTemp", snapshot.outdoorTemp ?: JSONObject.NULL)
+        .put("weatherCode", snapshot.weatherCode ?: JSONObject.NULL)
+        .put("weatherIsDay", snapshot.weatherIsDay)
     context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         .edit().putString(KEY_SNAPSHOT, root.toString()).apply()
 }
@@ -249,7 +293,25 @@ class RoomTempsWidget : AppWidgetProvider() {
                     WidgetReading(deviceTemperature(d), widgetSetpoint(d))
                 }
             }
-            saveWidgetSnapshot(ctx, WidgetSnapshot(System.currentTimeMillis(), rooms))
+            val heating = HeatingStore(ctx).load()
+            val old = loadWidgetSnapshot(ctx)
+            val outdoorId = heating.outdoorSensorId?.takeIf { it.isNotBlank() && it != "-" }
+            val outdoorTemp = if (outdoorId != null) {
+                byId[outdoorId]?.let { d -> deviceTemperature(d)?.value } ?: old?.outdoorTemp
+            } else {
+                null
+            }
+            val weather = WeatherNow(ctx).last(heating.latitude, heating.longitude)
+            saveWidgetSnapshot(
+                ctx,
+                WidgetSnapshot(
+                    updatedAt = System.currentTimeMillis(),
+                    rooms = rooms,
+                    outdoorTemp = outdoorTemp,
+                    weatherCode = weather?.code ?: old?.weatherCode,
+                    weatherIsDay = weather?.isDay ?: old?.weatherIsDay ?: true,
+                ),
+            )
             renderAll(ctx)
         }
 
@@ -274,6 +336,19 @@ class RoomTempsWidget : AppWidgetProvider() {
                     "нет данных"
                 },
             )
+            // Шапка: иконка термометра, иконка погоды из прогноза и температура с уличного датчика
+            // (не из прогноза) — тем же белым шрифтом, что и заголовок, без цветовой подсветки.
+            rv.setTextViewText(
+                R.id.widget_title,
+                snapshot?.outdoorTemp?.let { formatTemp(it) } ?: "—",
+            )
+            val wIcon = weatherIcon(snapshot?.weatherCode, snapshot?.weatherIsDay ?: true)
+            if (wIcon != null) {
+                rv.setViewVisibility(R.id.widget_weather_icon, View.VISIBLE)
+                rv.setImageViewResource(R.id.widget_weather_icon, weatherIconRes(wIcon))
+            } else {
+                rv.setViewVisibility(R.id.widget_weather_icon, View.GONE)
+            }
             val rooms = snapshot?.rooms.orEmpty()
             val loaded = snapshot != null
             if (rooms.isEmpty()) {
